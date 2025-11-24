@@ -1,4 +1,5 @@
-const { hashPassword } = require("../helpers/bcrypt");
+const { hashPassword, comparePassword } = require("../helpers/bcrypt");
+const { generateToken } = require("../helpers/jwt");
 const UserModel = require("../models/UserModel");
 
 const userTypeDefs = `#graphql
@@ -9,16 +10,19 @@ const userTypeDefs = `#graphql
     password: String
   }
 
+  type AuthPayload {
+    user: User
+    token: String
+  }
+
   type Query {
     getUsers: [User]
   }
 
   type Mutation {
-   register(
-     name: String
-     username: String
-     email: String
-     password: String): User
+    register (name: String, username: String, email: String, password: String ): User
+
+    login (username: String, password: String): AuthPayload
   }
 `;
 
@@ -62,14 +66,43 @@ const userResolvers = {
         throw new Error("Email already exists");
       }
 
+      // create new user
+      const hashed = await hashPassword(password);
       const newUser = {
         name,
         username,
         email,
-        password: hashPassword(password),
+        password: hashed,
       };
+
       await UserModel.create(newUser);
       return newUser;
+    },
+
+    login: async (_, args) => {
+      const { username, password } = args;
+
+      // validate required fields
+      if (!username || !password) {
+        throw new Error("Username and password are required");
+      }
+
+      // validate user existence
+      const user = await UserModel.findByUsername(username);
+      if (!user) {
+        throw new Error("User not found");
+      }
+
+      // validate password
+      const isPasswordValid = await comparePassword(password, user.password);
+      if (!isPasswordValid) {
+        throw new Error("Invalid password");
+      }
+
+      // Login successful
+      const token = generateToken({ id: user._id, username: user.username });
+
+      return { user, token };
     },
   },
 };
