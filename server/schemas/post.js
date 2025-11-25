@@ -25,12 +25,27 @@ const typeDefs = `#graphql
     updatedAt: String
   }
 
+  type Query {
+    getPost: [Post] 
+  }
+
   type Mutation {
-    createPost (content: String, tags: [String], imgUrl: String): Post  
+    createPost (content: String, tags: [String], imgUrl: String): Post
   }
 `;
 
 const resolvers = {
+  Query: {
+    getPost: async (_, __, { auth }) => {
+      // check authentication
+      auth();
+
+      // get all posts
+      const posts = await PostModel.findAll();
+      return posts;
+    },
+  },
+
   Mutation: {
     createPost: async (_, args, { auth }) => {
       // check authentication
@@ -50,8 +65,8 @@ const resolvers = {
         authorId: userId,
         comments: [],
         likes: [],
-        createdAt: new Date().toISOString().split("T")[0],
-        updatedAt: new Date().toISOString().split("T")[0],
+        createdAt: new Date().toISOString().replace("T", " ").substring(0, 19),
+        updatedAt: new Date().toISOString().replace("T", " ").substring(0, 19),
       };
 
       await PostModel.create(newPost);

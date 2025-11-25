@@ -5,6 +5,10 @@ class PostModel {
     return database.collection("posts");
   }
 
+  static findAll() {
+    return this.collection().find({}).sort({ createdAt: -1 }).toArray();
+  }
+
   static create(newPost) {
     return this.collection().insertOne(newPost);
   }
