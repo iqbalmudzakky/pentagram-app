@@ -5,7 +5,7 @@ module.exports = function authentication({ req }) {
 
   // check if authorization header is present
   if (!authHeader) {
-    throw new Error("Unauthorized: No token provided");
+    throw new Error("please login first");
   }
 
   const [type, token] = authHeader.split(" ");

@@ -5,6 +5,7 @@ const { startStandaloneServer } = require("@apollo/server/standalone");
 
 const { userTypeDefs, userResolvers } = require("./schemas/user");
 const authentication = require("./middlewares/authentication");
+const { followTypeDefs, followResolvers } = require("./schemas/follow");
 
 // const typeDefs = `#graphql
 //   type Post {
@@ -30,24 +31,16 @@ const authentication = require("./middlewares/authentication");
 //     createdAt: String
 //     updatedAt: String
 //   }
-
-//   type Follow {
-//     followingId: ID
-//     followerId: ID
-//     createdAt: String
-//     updatedAt: String
-//   }
 // `;
 
 const server = new ApolloServer({
-  typeDefs: [userTypeDefs],
-  resolvers: [userResolvers],
+  typeDefs: [userTypeDefs, followTypeDefs],
+  resolvers: [userResolvers, followResolvers],
 });
 
 startStandaloneServer(server, {
   listen: { port: 4000 },
   context: async ({ req }) => {
-    // You can add authentication logic here if needed
     return {
       auth: () => authentication({ req }),
     };
