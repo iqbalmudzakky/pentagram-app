@@ -28,11 +28,14 @@ const typeDefs = `#graphql
   type Query {
     getPost: [Post]
 
-    getPostById(id: ID!): Post 
+    getPostById(id: ID): Post 
   }
 
   type Mutation {
     createPost (content: String, tags: [String], imgUrl: String): Post
+
+    # Comment Post: untuk menambahkan komentar pada post
+    commentPost (postId: ID, content: String): Post
   }
 `;
 
@@ -56,6 +59,11 @@ const resolvers = {
     getPostById: async (_, { id }, { auth }) => {
       // check authentication
       auth();
+
+      // validate id
+      if (!id) {
+        throw new Error("post id is required");
+      }
 
       // get post by id
       const post = await PostModel.findById(id);
@@ -94,6 +102,44 @@ const resolvers = {
 
       await PostModel.create(newPost);
       return newPost;
+    },
+
+    commentPost: async (_, { postId, content }, { auth }) => {
+      // check authentication
+      const { username } = auth();
+
+      // validate inputs
+      if (!postId) {
+        throw new Error("post id is required");
+      }
+      if (!content || content.trim() === "") {
+        throw new Error("comment content cannot be empty");
+      }
+
+      // get post by id
+      const post = await PostModel.findById(postId);
+
+      // validate post
+      if (!post) {
+        throw new Error("post not found");
+      }
+
+      // create new comment
+      const newComment = {
+        content,
+        username,
+        createdAt: new Date().toISOString().replace("T", " ").substring(0, 19),
+        updatedAt: new Date().toISOString().replace("T", " ").substring(0, 19),
+      };
+
+      // add comment to post
+      post.comments.push(newComment);
+      post.updatedAt = new Date()
+        .toISOString()
+        .replace("T", " ")
+        .substring(0, 19);
+      await PostModel.updateById(postId, post);
+      return post;
     },
   },
 };

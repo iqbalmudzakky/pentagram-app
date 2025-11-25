@@ -6,16 +6,23 @@ class PostModel {
     return database.collection("posts");
   }
 
-  static findAll() {
-    return this.collection().find({}).sort({ createdAt: -1 }).toArray();
+  static async findAll() {
+    return await this.collection().find({}).sort({ createdAt: -1 }).toArray();
   }
 
-  static findById(id) {
-    return this.collection().findOne({ _id: new ObjectId(id) });
+  static async findById(id) {
+    return await this.collection().findOne({ _id: new ObjectId(id) });
   }
 
-  static create(newPost) {
-    return this.collection().insertOne(newPost);
+  static async updateById(id, updateData) {
+    return await this.collection().updateOne(
+      { _id: new ObjectId(id) },
+      { $set: updateData }
+    );
+  }
+
+  static async create(newPost) {
+    return await this.collection().insertOne(newPost);
   }
 }
 
