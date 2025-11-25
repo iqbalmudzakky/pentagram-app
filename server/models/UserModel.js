@@ -1,3 +1,4 @@
+const { ObjectId } = require("mongodb");
 const { database } = require("../config/mongodb");
 
 class UserModel {
@@ -15,6 +16,10 @@ class UserModel {
 
   static findByEmail(email) {
     return this.collection().findOne({ email });
+  }
+
+  static findById(_id) {
+    return this.collection().findOne({ _id: new ObjectId(_id) });
   }
 
   static create(newUser) {

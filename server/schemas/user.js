@@ -17,6 +17,8 @@ const userTypeDefs = `#graphql
 
   type Query {
     getUsers(name: String, username: String): [User]
+
+    getUserById(_id: ID!): User
   }
 
   type Mutation {
@@ -45,6 +47,15 @@ const userResolvers = {
 
       const allUsers = await UserModel.findAll(query);
       return allUsers;
+    },
+
+    getUserById: async (_, args, { auth }) => {
+      // check authentication
+      auth();
+
+      const { _id } = args;
+      const user = await UserModel.findById(_id);
+      return user;
     },
   },
 
