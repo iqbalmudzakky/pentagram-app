@@ -24,8 +24,8 @@ const resolvers = {
       const newFollow = {
         followingId: new ObjectId(followingId),
         followerId: new ObjectId(userId),
-        createdAt: new Date().toISOString().split("T")[0],
-        updatedAt: new Date().toISOString().split("T")[0],
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
       await FollowModel.create(newFollow);
       return "Follow created successfully";

@@ -1,3 +1,4 @@
+const redis = require("../config/redis");
 const PostModel = require("../models/PostModel");
 
 const typeDefs = `#graphql
@@ -32,7 +33,7 @@ const typeDefs = `#graphql
   }
 
   type Mutation {
-    createPost (content: String, tags: [String], imgUrl: String): Post
+    createPost (content: String, tags: [String], imgUrl: String): String
 
     commentPost (postId: ID, content: String): String
 
@@ -46,8 +47,15 @@ const resolvers = {
       // check authentication
       auth();
 
+      // impletement caching with redis
+      const cachedPosts = await redis.get("posts");
+      if (cachedPosts) {
+        return JSON.parse(cachedPosts);
+      }
+
       // get all posts
       const posts = await PostModel.findAll();
+      await redis.set("posts", JSON.stringify(posts));
 
       // validate posts
       if (!posts || posts.length === 0) {
@@ -97,12 +105,16 @@ const resolvers = {
         authorId: userId,
         comments: [],
         likes: [],
-        createdAt: new Date().toISOString().replace("T", " ").substring(0, 19),
-        updatedAt: new Date().toISOString().replace("T", " ").substring(0, 19),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
 
       await PostModel.create(newPost);
-      return newPost;
+
+      // invalidate cache
+      await redis.del("posts");
+
+      return "Post created successfully";
     },
 
     commentPost: async (_, { postId, content }, { auth }) => {
@@ -129,12 +141,15 @@ const resolvers = {
       const newComment = {
         content,
         username,
-        createdAt: new Date().toISOString().replace("T", " ").substring(0, 19),
-        updatedAt: new Date().toISOString().replace("T", " ").substring(0, 19),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
 
       // add comment to post
       await PostModel.commentPost(postId, newComment);
+
+      // invalidate cache
+      await redis.del("posts");
 
       return "Comment added successfully";
     },
@@ -169,12 +184,15 @@ const resolvers = {
       // create new like
       const newLike = {
         username,
-        createdAt: new Date().toISOString().replace("T", " ").substring(0, 19),
-        updatedAt: new Date().toISOString().replace("T", " ").substring(0, 19),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
 
       // add like to post
       await PostModel.likePost(postId, newLike);
+
+      // invalidate cache
+      await redis.del("posts");
 
       return "Post liked successfully";
     },
