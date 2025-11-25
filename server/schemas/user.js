@@ -4,10 +4,10 @@ const UserModel = require("../models/UserModel");
 
 const userTypeDefs = `#graphql
   type User {
+    _id: ID
     name: String
     username: String
     email: String
-    password: String
   }
 
   type AuthPayload {
@@ -16,11 +16,11 @@ const userTypeDefs = `#graphql
   }
 
   type Query {
-    getUsers: [User]
+    getUsers(name: String, username: String): [User]
   }
 
   type Mutation {
-    register (name: String, username: String, email: String, password: String ): User
+    register (name: String, username: String, email: String, password: String ): String
 
     login (username: String, password: String): AuthPayload
   }
@@ -28,9 +28,23 @@ const userTypeDefs = `#graphql
 
 const userResolvers = {
   Query: {
-    getUsers: async () => {
-      const users = await UserModel.findAll();
-      return users;
+    getUsers: async (_, args, { auth }) => {
+      // check authentication
+      auth();
+
+      const { name, username } = args;
+
+      // build query object based on provided arguments
+      const query = {};
+      if (name) {
+        query.name = { $regex: new RegExp(name, "i") };
+      }
+      if (username) {
+        query.username = { $regex: new RegExp(username, "i") };
+      }
+
+      const allUsers = await UserModel.findAll(query);
+      return allUsers;
     },
   },
 
@@ -67,7 +81,7 @@ const userResolvers = {
       }
 
       // create new user
-      const hashed = await hashPassword(password);
+      const hashed = hashPassword(password);
       const newUser = {
         name,
         username,
@@ -76,7 +90,7 @@ const userResolvers = {
       };
 
       await UserModel.create(newUser);
-      return newUser;
+      return "User registered successfully";
     },
 
     login: async (_, args) => {
@@ -94,7 +108,7 @@ const userResolvers = {
       }
 
       // validate password
-      const isPasswordValid = await comparePassword(password, user.password);
+      const isPasswordValid = comparePassword(password, user.password);
       if (!isPasswordValid) {
         throw new Error("Invalid password");
       }

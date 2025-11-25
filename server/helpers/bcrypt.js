@@ -1,10 +1,10 @@
 const bcrypt = require("bcrypt");
 
 module.exports = {
-  hashPassword: async (password) => {
+  hashPassword: (password) => {
     return bcrypt.hashSync(password, 10);
   },
-  comparePassword: async (password, hashed) => {
+  comparePassword: (password, hashed) => {
     return bcrypt.compareSync(password, hashed);
   },
 };

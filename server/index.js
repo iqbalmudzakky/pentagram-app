@@ -4,6 +4,7 @@ const { ApolloServer } = require("@apollo/server");
 const { startStandaloneServer } = require("@apollo/server/standalone");
 
 const { userTypeDefs, userResolvers } = require("./schemas/user");
+const authentication = require("./middlewares/authentication");
 
 // const typeDefs = `#graphql
 //   type Post {
@@ -45,6 +46,12 @@ const server = new ApolloServer({
 
 startStandaloneServer(server, {
   listen: { port: 4000 },
+  context: async ({ req }) => {
+    // You can add authentication logic here if needed
+    return {
+      auth: () => authentication({ req }),
+    };
+  },
 }).then(({ url }) => {
   console.log(`🚀  Server ready at: ${url}`);
 });

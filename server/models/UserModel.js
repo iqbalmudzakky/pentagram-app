@@ -5,8 +5,8 @@ class UserModel {
     return database.collection("users");
   }
 
-  static findAll() {
-    return this.collection().find().toArray();
+  static findAll(query = {}) {
+    return this.collection().find(query).toArray();
   }
 
   static findByUsername(username) {
