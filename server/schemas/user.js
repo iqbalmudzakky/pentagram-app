@@ -8,6 +8,20 @@ const typeDefs = `#graphql
     name: String
     username: String
     email: String
+    follower: [Follower]
+    following: [Following]
+  }
+
+  type Follower {
+    _id: ID
+    name: String
+    username: String
+  }
+
+  type Following {
+    _id: ID
+    name: String
+    username: String
   }
 
   type AuthPayload {
@@ -18,7 +32,7 @@ const typeDefs = `#graphql
   type Query {
     getUsers(name: String, username: String): [User]
 
-    getUserById(_id: ID!): User
+    getUserById(_id: ID): User
   }
 
   type Mutation {
@@ -46,6 +60,7 @@ const resolvers = {
       }
 
       const allUsers = await UserModel.findAll(query);
+
       return allUsers;
     },
 
@@ -53,8 +68,14 @@ const resolvers = {
       // check authentication
       auth();
 
+      // validate _id
       const { _id } = args;
+      if (!_id) {
+        throw new Error("_id is required");
+      }
+
       const user = await UserModel.findById(_id);
+
       return user;
     },
   },

@@ -1,4 +1,5 @@
 const { ObjectId } = require("mongodb");
+
 const { database } = require("../config/mongodb");
 
 class UserModel {
@@ -7,7 +8,83 @@ class UserModel {
   }
 
   static async findAll(query = {}) {
-    return await this.collection().find(query).toArray();
+    const agg = [
+      {
+        $match: {
+          ...query,
+        },
+      },
+
+      // remove password from user
+      {
+        $project: {
+          password: 0,
+        },
+      },
+
+      // ======================================
+      // 1️⃣ GET FOLLOWERS
+      // ======================================
+      {
+        $lookup: {
+          from: "follows",
+          localField: "_id",
+          foreignField: "followingId",
+          as: "followersJoin",
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "followersJoin.followerId",
+          foreignField: "_id",
+          as: "follower",
+        },
+      },
+      {
+        $project: {
+          "follower.password": 0,
+          "follower.email": 0,
+        },
+      },
+
+      // ======================================
+      // 2️⃣ GET FOLLOWING
+      // ======================================
+      {
+        $lookup: {
+          from: "follows",
+          localField: "_id",
+          foreignField: "followerId",
+          as: "followingJoin",
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "followingJoin.followingId",
+          foreignField: "_id",
+          as: "following",
+        },
+      },
+      {
+        $project: {
+          "following.password": 0,
+          "following.email": 0,
+        },
+      },
+
+      // ======================================
+      // 3️⃣ Clean up structure, remove intermediate joins
+      // ======================================
+      {
+        $project: {
+          followersJoin: 0,
+          followingJoin: 0,
+        },
+      },
+    ];
+    return await this.collection().aggregate(agg).toArray();
   }
 
   static async findByUsername(username) {
@@ -19,7 +96,83 @@ class UserModel {
   }
 
   static async findById(_id) {
-    return await this.collection().findOne({ _id: new ObjectId(_id) });
+    const agg = [
+      {
+        $match: {
+          _id: new ObjectId(_id),
+        },
+      },
+
+      // remove password from user
+      {
+        $project: {
+          password: 0,
+        },
+      },
+
+      // ======================================
+      // 1️⃣ GET FOLLOWERS
+      // ======================================
+      {
+        $lookup: {
+          from: "follows",
+          localField: "_id",
+          foreignField: "followingId",
+          as: "followersJoin",
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "followersJoin.followerId",
+          foreignField: "_id",
+          as: "follower",
+        },
+      },
+      {
+        $project: {
+          "follower.password": 0,
+          "follower.email": 0,
+        },
+      },
+
+      // ======================================
+      // 2️⃣ GET FOLLOWING
+      // ======================================
+      {
+        $lookup: {
+          from: "follows",
+          localField: "_id",
+          foreignField: "followerId",
+          as: "followingJoin",
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "followingJoin.followingId",
+          foreignField: "_id",
+          as: "following",
+        },
+      },
+      {
+        $project: {
+          "following.password": 0,
+        },
+      },
+
+      // ======================================
+      // 3️⃣ Clean up structure, remove intermediate joins
+      // ======================================
+      {
+        $project: {
+          followersJoin: 0,
+          followingJoin: 0,
+        },
+      },
+    ];
+
+    return await this.collection().aggregate(agg).next();
   }
 
   static async create(newUser) {

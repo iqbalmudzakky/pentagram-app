@@ -18,7 +18,7 @@ const resolvers = {
   Mutation: {
     follow: async (_, args, { auth }) => {
       // check authentication
-      const { userId, username } = auth();
+      const { userId } = auth();
 
       const { followingId } = args;
       const newFollow = {
