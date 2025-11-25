@@ -1,3 +1,4 @@
+const { ObjectId } = require("mongodb");
 const redis = require("../config/redis");
 const PostModel = require("../models/PostModel");
 
@@ -6,11 +7,17 @@ const typeDefs = `#graphql
     content: String
     tags: [String]
     imgUrl: String
-    authorId: ID
     comments: [Comment]
     likes: [Like]
     createdAt: String
     updatedAt: String
+    authorDetail: Author
+  }
+
+  type Author {
+    _id: ID
+    username: String
+    name: String
   }
 
   type Comment {
@@ -27,7 +34,7 @@ const typeDefs = `#graphql
   }
 
   type Query {
-    getPost: [Post]
+    getAllPost: [Post]
 
     getPostById(id: ID): Post 
   }
@@ -43,7 +50,7 @@ const typeDefs = `#graphql
 
 const resolvers = {
   Query: {
-    getPost: async (_, __, { auth }) => {
+    getAllPost: async (_, __, { auth }) => {
       // check authentication
       auth();
 
@@ -54,7 +61,13 @@ const resolvers = {
       }
 
       // get all posts
-      const posts = await PostModel.findAll();
+      let posts = await PostModel.findAll();
+      posts = posts.map((el) => {
+        el.createdAt = el.createdAt.toISOString();
+        el.updatedAt = el.updatedAt.toISOString();
+        return el;
+      });
+
       await redis.set("posts", JSON.stringify(posts));
 
       // validate posts
@@ -75,7 +88,9 @@ const resolvers = {
       }
 
       // get post by id
-      const post = await PostModel.findById(id);
+      let post = await PostModel.findById(id);
+      post.createdAt = post.createdAt.toISOString();
+      post.updatedAt = post.updatedAt.toISOString();
 
       // validate post
       if (!post) {
@@ -102,7 +117,7 @@ const resolvers = {
         content,
         tags: tags || [],
         imgUrl: imgUrl || "",
-        authorId: userId,
+        authorId: new ObjectId(userId),
         comments: [],
         likes: [],
         createdAt: new Date(),
@@ -178,6 +193,7 @@ const resolvers = {
       if (alreadyLiked) {
         // remove like from post
         await PostModel.unlikePost(postId, username);
+        await redis.del("posts");
         return "Post unliked successfully";
       }
 

@@ -7,12 +7,63 @@ class PostModel {
   }
 
   static async findAll() {
-    return await this.collection().find({}).sort({ createdAt: -1 }).toArray();
+    const agg = [
+      {
+        $lookup: {
+          from: "users",
+          localField: "authorId",
+          foreignField: "_id",
+          as: "authorDetail",
+        },
+      },
+      {
+        $unwind: {
+          path: "$authorDetail",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          authorId: 0,
+          "authorDetail.password": 0,
+          "authorDetail.email": 0,
+        },
+      },
+    ];
+    return await this.collection()
+      .aggregate(agg)
+      .sort({ createdAt: -1 })
+      .toArray();
   }
 
   static async findById(id) {
-    return await this.collection().findOne({ _id: new ObjectId(id) });
+    const agg = [
+      { $match: { _id: new ObjectId(id) } },
+      {
+        $lookup: {
+          from: "users",
+          localField: "authorId",
+          foreignField: "_id",
+          as: "authorDetail",
+        },
+      },
+      {
+        $unwind: {
+          path: "$authorDetail",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          authorId: 0,
+          "authorDetail.password": 0,
+          "authorDetail.email": 0,
+        },
+      },
+    ];
+    return await this.collection().aggregate(agg).next();
   }
+
   static async commentPost(id, newComment) {
     return await this.collection().updateOne(
       { _id: new ObjectId(id) },
