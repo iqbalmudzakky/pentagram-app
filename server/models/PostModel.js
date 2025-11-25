@@ -13,11 +13,24 @@ class PostModel {
   static async findById(id) {
     return await this.collection().findOne({ _id: new ObjectId(id) });
   }
-
-  static async updateById(id, updateData) {
+  static async commentPost(id, newComment) {
     return await this.collection().updateOne(
       { _id: new ObjectId(id) },
-      { $set: updateData }
+      { $push: { comments: newComment } }
+    );
+  }
+
+  static async likePost(id, newLike) {
+    return await this.collection().updateOne(
+      { _id: new ObjectId(id) },
+      { $push: { likes: newLike } }
+    );
+  }
+
+  static async unlikePost(id, username) {
+    return await this.collection().updateOne(
+      { _id: new ObjectId(id) },
+      { $pull: { likes: { username } } }
     );
   }
 

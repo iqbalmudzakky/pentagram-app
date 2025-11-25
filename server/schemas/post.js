@@ -34,8 +34,9 @@ const typeDefs = `#graphql
   type Mutation {
     createPost (content: String, tags: [String], imgUrl: String): Post
 
-    # Comment Post: untuk menambahkan komentar pada post
-    commentPost (postId: ID, content: String): Post
+    commentPost (postId: ID, content: String): String
+
+    likePost (postId: ID): String
   }
 `;
 
@@ -133,13 +134,49 @@ const resolvers = {
       };
 
       // add comment to post
-      post.comments.push(newComment);
-      post.updatedAt = new Date()
-        .toISOString()
-        .replace("T", " ")
-        .substring(0, 19);
-      await PostModel.updateById(postId, post);
-      return post;
+      await PostModel.commentPost(postId, newComment);
+
+      return "Comment added successfully";
+    },
+
+    likePost: async (_, { postId }, { auth }) => {
+      // check authentication
+      const { username } = auth();
+
+      // validate inputs
+      if (!postId) {
+        throw new Error("post id is required");
+      }
+
+      // get post by id
+      const post = await PostModel.findById(postId);
+
+      // validate post
+      if (!post) {
+        throw new Error("post not found");
+      }
+
+      // check if user already liked the post, if yes, unlike it
+      const alreadyLiked = post.likes.some(
+        (like) => like.username === username
+      );
+      if (alreadyLiked) {
+        // remove like from post
+        await PostModel.unlikePost(postId, username);
+        return "Post unliked successfully";
+      }
+
+      // create new like
+      const newLike = {
+        username,
+        createdAt: new Date().toISOString().replace("T", " ").substring(0, 19),
+        updatedAt: new Date().toISOString().replace("T", " ").substring(0, 19),
+      };
+
+      // add like to post
+      await PostModel.likePost(postId, newLike);
+
+      return "Post liked successfully";
     },
   },
 };

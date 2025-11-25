@@ -5,8 +5,8 @@ class FollowModel {
     return database.collection("follows");
   }
 
-  static create(followData) {
-    return this.collection().insertOne(followData);
+  static async create(followData) {
+    return await this.collection().insertOne(followData);
   }
 }
 

@@ -6,24 +6,24 @@ class UserModel {
     return database.collection("users");
   }
 
-  static findAll(query = {}) {
-    return this.collection().find(query).toArray();
+  static async findAll(query = {}) {
+    return await this.collection().find(query).toArray();
   }
 
-  static findByUsername(username) {
-    return this.collection().findOne({ username });
+  static async findByUsername(username) {
+    return await this.collection().findOne({ username });
   }
 
-  static findByEmail(email) {
-    return this.collection().findOne({ email });
+  static async findByEmail(email) {
+    return await this.collection().findOne({ email });
   }
 
-  static findById(_id) {
-    return this.collection().findOne({ _id: new ObjectId(_id) });
+  static async findById(_id) {
+    return await this.collection().findOne({ _id: new ObjectId(_id) });
   }
 
-  static create(newUser) {
-    return this.collection().insertOne(newUser);
+  static async create(newUser) {
+    return await this.collection().insertOne(newUser);
   }
 }
 
