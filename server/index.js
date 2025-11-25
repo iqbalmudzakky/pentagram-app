@@ -4,38 +4,14 @@ const { ApolloServer } = require("@apollo/server");
 const { startStandaloneServer } = require("@apollo/server/standalone");
 
 const { userTypeDefs, userResolvers } = require("./schemas/user");
-const authentication = require("./middlewares/authentication");
 const { followTypeDefs, followResolvers } = require("./schemas/follow");
+const { postTypeDefs, postResolvers } = require("./schemas/post");
 
-// const typeDefs = `#graphql
-//   type Post {
-//     content: String
-//     tags: [String]
-//     imgUrl: String
-//     authorId: ID
-//     comments: [Comment]
-//     likes: [Like]
-//     createdAt: String
-//     updatedAt: String
-//   }
-
-//   type Comment {
-//     content: String
-//     username: String
-//     createdAt: String
-//     updatedAt: String
-//   }
-
-//   type Like {
-//     username: String
-//     createdAt: String
-//     updatedAt: String
-//   }
-// `;
+const authentication = require("./middlewares/authentication");
 
 const server = new ApolloServer({
-  typeDefs: [userTypeDefs, followTypeDefs],
-  resolvers: [userResolvers, followResolvers],
+  typeDefs: [userTypeDefs, followTypeDefs, postTypeDefs],
+  resolvers: [userResolvers, followResolvers, postResolvers],
 });
 
 startStandaloneServer(server, {

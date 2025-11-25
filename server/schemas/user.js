@@ -2,7 +2,7 @@ const { hashPassword, comparePassword } = require("../helpers/bcrypt");
 const { generateToken } = require("../helpers/jwt");
 const UserModel = require("../models/UserModel");
 
-const userTypeDefs = `#graphql
+const typeDefs = `#graphql
   type User {
     _id: ID
     name: String
@@ -28,7 +28,7 @@ const userTypeDefs = `#graphql
   }
 `;
 
-const userResolvers = {
+const resolvers = {
   Query: {
     getUsers: async (_, args, { auth }) => {
       // check authentication
@@ -133,6 +133,6 @@ const userResolvers = {
 };
 
 module.exports = {
-  userTypeDefs,
-  userResolvers,
+  userTypeDefs: typeDefs,
+  userResolvers: resolvers,
 };
