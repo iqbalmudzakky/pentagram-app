@@ -1,3 +1,4 @@
+const { ObjectId } = require("mongodb");
 const { database } = require("../config/mongodb");
 
 class PostModel {
@@ -7,6 +8,10 @@ class PostModel {
 
   static findAll() {
     return this.collection().find({}).sort({ createdAt: -1 }).toArray();
+  }
+
+  static findById(id) {
+    return this.collection().findOne({ _id: new ObjectId(id) });
   }
 
   static create(newPost) {

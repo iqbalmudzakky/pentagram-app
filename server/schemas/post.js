@@ -26,7 +26,9 @@ const typeDefs = `#graphql
   }
 
   type Query {
-    getPost: [Post] 
+    getPost: [Post]
+
+    getPostById(id: ID!): Post 
   }
 
   type Mutation {
@@ -42,7 +44,28 @@ const resolvers = {
 
       // get all posts
       const posts = await PostModel.findAll();
+
+      // validate posts
+      if (!posts || posts.length === 0) {
+        throw new Error("no posts available");
+      }
+
       return posts;
+    },
+
+    getPostById: async (_, { id }, { auth }) => {
+      // check authentication
+      auth();
+
+      // get post by id
+      const post = await PostModel.findById(id);
+
+      // validate post
+      if (!post) {
+        throw new Error("post not found");
+      }
+
+      return post;
     },
   },
 
