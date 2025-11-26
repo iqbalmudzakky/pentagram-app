@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -9,8 +9,11 @@ import {
   ScrollView,
 } from "react-native";
 import { registerStyles } from "../styles/registerStyles";
+import { useNavigation } from "@react-navigation/native";
 
 export default function RegisterScreen() {
+  const navigation = useNavigation();
+
   const [form, setForm] = useState({
     name: "",
     username: "",
@@ -22,11 +25,7 @@ export default function RegisterScreen() {
     // TODO: Implement register logic
     console.log("Register pressed");
     console.log(form);
-  };
-
-  const handleNavigateToLogin = () => {
-    // TODO: Implement navigation to login screen
-    console.log("Navigate to login");
+    navigation.navigate("Login");
   };
 
   return (
@@ -40,7 +39,7 @@ export default function RegisterScreen() {
       >
         <View style={registerStyles.authContainer}>
           <View style={registerStyles.authBox}>
-            <Text style={registerStyles.authLogo}>Instagram</Text>
+            <Text style={registerStyles.authLogo}>Pentagram</Text>
 
             <View style={registerStyles.authForm}>
               <TextInput
@@ -95,7 +94,7 @@ export default function RegisterScreen() {
                 Already have an account?{" "}
                 <Text
                   style={registerStyles.authLinkText}
-                  onPress={handleNavigateToLogin}
+                  onPress={() => navigation.navigate("Login")}
                 >
                   Login
                 </Text>
