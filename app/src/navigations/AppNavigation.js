@@ -15,7 +15,7 @@ export default function AppNavigation() {
         <Stack.Screen name="Main" component={TabNavigation} />
 
         {/* disini implementasi tab navigation, isinya:
-          1. HomeScreen
+          1. HomeScreen (done)
           2. SearchScreen
           3. ProfileScreenUser (belum dibuat)
         */}

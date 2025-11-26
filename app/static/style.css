@@ -373,14 +373,34 @@ body {
   z-index: 99;
 }
 
+.search-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: #8e8e8e;
+  pointer-events: none;
+}
+
 .search-input {
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px 12px 10px 36px;
   border: 1px solid #dbdbdb;
   border-radius: 8px;
   background-color: #efefef;
   font-size: 14px;
   outline: none;
+}
+
+.search-input:focus {
+  border-color: #a8a8a8;
+  background-color: #ffffff;
 }
 
 .search-results {
@@ -397,6 +417,36 @@ body {
 
 .user-item:active {
   background-color: #fafafa;
+}
+
+.btn-follow {
+  padding: 6px 16px;
+  background-color: #0095f6;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-follow:active {
+  background-color: #0084e0;
+}
+
+.btn-following {
+  padding: 6px 16px;
+  background-color: #efefef;
+  color: #262626;
+  border: 1px solid #dbdbdb;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-following:active {
+  background-color: #dbdbdb;
 }
 
 .user-info {

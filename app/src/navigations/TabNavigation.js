@@ -2,6 +2,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import HomeScreen from "../screens/HomeScreen";
+import SearchScreen from "../screens/SearchScreen";
 
 const Tab = createBottomTabNavigator();
 
@@ -14,10 +15,9 @@ export default function TabNavigation() {
 
           if (route.name === "Home") {
             iconName = focused ? "home" : "home-outline";
+          } else if (route.name === "Search") {
+            iconName = focused ? "search" : "search-outline";
           }
-          // else if (route.name === "Settings") {
-          //   iconName = focused ? "ios-list" : "ios-list-outline";
-          // }
 
           // You can return any component that you like here!
           return <Ionicons name={iconName} size={size} color={color} />;
@@ -27,8 +27,8 @@ export default function TabNavigation() {
       })}
     >
       {/* disini implementasi tab navigation, isinya:
-      1. HomeScreen
-      2. SearchScreen
+      1. HomeScreen (done)
+      2. SearchScreen (done)
       3. ProfileScreenUser (belum dibuat)
     */}
       <Tab.Screen
@@ -37,6 +37,13 @@ export default function TabNavigation() {
         }}
         name="Home"
         component={HomeScreen}
+      />
+      <Tab.Screen
+        options={{
+          headerShown: false,
+        }}
+        name="Search"
+        component={SearchScreen}
       />
     </Tab.Navigator>
   );

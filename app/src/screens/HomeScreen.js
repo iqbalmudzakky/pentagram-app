@@ -1,8 +1,9 @@
 // import React from "react";
 import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+// import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { homeStyles } from "../styles/homeStyles";
+import CardPost from "../components/CardPost";
 
 export default function HomeScreen() {
   // Mock data for posts
@@ -10,8 +11,10 @@ export default function HomeScreen() {
     {
       id: 1,
       username: "johndoe",
-      profilePic: "https://via.placeholder.com/32",
-      postImage: "https://via.placeholder.com/400x300",
+      profilePic:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVe88A77vOpTzUjVqQf2Zq2lqdyB6KtHIwUg&s",
+      postImage:
+        "https://upload-os-bbs.hoyolab.com/upload/2024/12/16/385397755/37d7f878087b51fa88158a72785f8f06_6107442507013250646.webp?x-oss-process=image%2Fresize%2Cs_1000%2Fauto-orient%2C0%2Finterlace%2C1%2Fformat%2Cwebp%2Fquality%2Cq_70",
       likes: 234,
       caption: "Amazing sunset today! 🌅",
       comments: 42,
@@ -63,78 +66,6 @@ export default function HomeScreen() {
     console.log("Navigate to Add Post");
   };
 
-  const renderPost = (post) => (
-    <View key={post.id} style={homeStyles.postContainer}>
-      {/* Post Header */}
-      <View style={homeStyles.postHeader}>
-        <Image
-          source={{ uri: post.profilePic }}
-          style={homeStyles.profilePic}
-          resizeMode="cover"
-        />
-        <Text style={homeStyles.postUsername}>{post.username}</Text>
-      </View>
-
-      {/* Post Image */}
-      <Image
-        source={{ uri: post.postImage }}
-        style={homeStyles.postImage}
-        resizeMode="cover"
-      />
-
-      {/* Post Actions */}
-      <View style={homeStyles.postActions}>
-        <TouchableOpacity
-          style={homeStyles.actionBtn}
-          onPress={() => handleLike(post.id)}
-        >
-          <Ionicons name="heart-outline" size={24} color="#262626" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={homeStyles.actionBtn}
-          onPress={() => handleComment(post.id)}
-        >
-          <Ionicons name="chatbubble-outline" size={24} color="#262626" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={homeStyles.actionBtn}
-          onPress={() => handleShare(post.id)}
-        >
-          <Ionicons name="paper-plane-outline" size={24} color="#262626" />
-        </TouchableOpacity>
-      </View>
-
-      {/* Post Likes */}
-      <TouchableOpacity
-        style={homeStyles.postLikes}
-        onPress={() => handleViewLikes(post.id)}
-      >
-        <Text style={homeStyles.postLikesText}>
-          {post.likes.toLocaleString()} likes
-        </Text>
-      </TouchableOpacity>
-
-      {/* Post Caption */}
-      <View style={homeStyles.postCaption}>
-        <Text style={homeStyles.captionUsername}>{post.username}</Text>
-        <Text style={homeStyles.captionText}>{post.caption}</Text>
-      </View>
-
-      {/* Post Comments Link */}
-      <TouchableOpacity
-        style={homeStyles.postCommentsLink}
-        onPress={() => handleViewComments(post.id)}
-      >
-        <Text style={homeStyles.postCommentsText}>
-          View all {post.comments} comments
-        </Text>
-      </TouchableOpacity>
-
-      {/* Post Timestamp */}
-      <Text style={homeStyles.postTimestamp}>{post.timestamp}</Text>
-    </View>
-  );
-
   return (
     <SafeAreaView style={homeStyles.container} edges={["top"]}>
       {/* Header */}
@@ -148,7 +79,17 @@ export default function HomeScreen() {
       {/* Posts Feed */}
       <ScrollView style={homeStyles.homeContainer}>
         <View style={homeStyles.postsFeed}>
-          {posts.map((post) => renderPost(post))}
+          {posts.map((post) => (
+            <CardPost
+              key={post.id}
+              post={post}
+              handleLike={handleLike}
+              handleComment={handleComment}
+              handleShare={handleShare}
+              handleViewLikes={handleViewLikes}
+              handleViewComments={handleViewComments}
+            />
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
