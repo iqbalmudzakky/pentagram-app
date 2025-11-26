@@ -10,33 +10,58 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div class="header">
+    <div class="header-add-post">
       <a href="./home.html" class="header-back">Cancel</a>
-      <div class="header-title">New Post</div>
-      <button
-        class="btn-primary"
-        style="padding: 8px 16px; width: auto; margin: 0"
-      >
-        Share
-      </button>
+      <div class="header-title-centered">New Post</div>
+      <div class="header-spacer"></div>
     </div>
 
     <div class="add-post-container">
-      <div class="upload-preview">
-        <img
-          src="https://via.placeholder.com/300"
-          alt="Upload preview"
-          style="display: none"
-        />
-        <span>Tap to select photo</span>
-      </div>
+      <form class="add-post-form">
+        <!-- Image URL Input -->
+        <div class="form-group">
+          <label class="form-label">Image URL</label>
+          <input
+            type="url"
+            class="input-field-add-post"
+            placeholder="Enter image URL"
+            id="imageUrl"
+          />
+        </div>
 
-      <textarea
-        class="caption-textarea"
-        placeholder="Write a caption..."
-      ></textarea>
+        <!-- Image Preview -->
+        <div class="upload-preview" id="imagePreview">
+          <img
+            src="https://via.placeholder.com/400x300"
+            alt="Upload preview"
+            class="preview-image"
+            id="previewImg"
+          />
+        </div>
 
-      <button type="submit" class="btn-primary">Post</button>
+        <!-- Content (Caption) -->
+        <div class="form-group">
+          <label class="form-label">Content</label>
+          <textarea
+            class="caption-textarea"
+            placeholder="Write a caption..."
+            rows="4"
+          ></textarea>
+        </div>
+
+        <!-- Tag Input -->
+        <div class="form-group">
+          <label class="form-label">Tag</label>
+          <input
+            type="text"
+            class="input-field-add-post"
+            placeholder="e.g., travel, food, photography"
+          />
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn-primary">Post</button>
+      </form>
     </div>
   </body>
 </html>

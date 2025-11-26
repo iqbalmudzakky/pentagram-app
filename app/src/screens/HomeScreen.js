@@ -4,8 +4,11 @@ import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { homeStyles } from "../styles/homeStyles";
 import CardPost from "../components/CardPost";
+import { useNavigation } from "@react-navigation/native";
 
 export default function HomeScreen() {
+  const navigate = useNavigation();
+
   // Mock data for posts
   const posts = [
     {
@@ -64,6 +67,7 @@ export default function HomeScreen() {
 
   const handleAddPost = () => {
     console.log("Navigate to Add Post");
+    navigate.navigate("AddPost");
   };
 
   return (
