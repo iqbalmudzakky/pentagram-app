@@ -23,6 +23,7 @@ export default function LoginScreen() {
     // TODO: Implement login logic
     console.log("Login pressed");
     console.log(form);
+    navigation.navigate("Main");
   };
 
   return (
