@@ -8,11 +8,16 @@ import {
   Platform,
   ScrollView,
 } from "react-native";
-import { registerStyles } from "../styles/registerStyles";
 import { useNavigation } from "@react-navigation/native";
+import { useMutation } from "@apollo/client/react";
+
+import { registerStyles } from "../styles/registerStyles";
+import { REGISTER_USER } from "../services/authService";
 
 export default function RegisterScreen() {
   const navigation = useNavigation();
+  // implement function reqgister here
+  const [register, { data, loading, error }] = useMutation(REGISTER_USER);
 
   const [form, setForm] = useState({
     name: "",
@@ -21,12 +26,25 @@ export default function RegisterScreen() {
     password: "",
   });
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     // TODO: Implement register logic
+    await register({ variables: { ...form } });
     console.log("Register pressed");
     console.log(form);
+    // nanti buatkan notifikasi sukses register pada tampilan client
     navigation.navigate("Login");
   };
+
+  // Handle loading and error states
+  // per cantik tampilan loading nanti
+  if (loading) {
+    return (
+      <View style={registerStyles.loadingContainer}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
+  // nanti disini ada handle untuk error juga
 
   return (
     <KeyboardAvoidingView

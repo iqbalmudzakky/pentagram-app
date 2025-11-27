@@ -74,4 +74,9 @@ export const registerStyles = StyleSheet.create({
     color: "#0095f6",
     fontWeight: "600",
   },
+  loadingContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });
