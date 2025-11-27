@@ -36,7 +36,12 @@ const typeDefs = `#graphql
   }
 
   type Mutation {
-    register (name: String, username: String, email: String, password: String ): String
+    register (
+      name: String, 
+      username: String, 
+      email: String, 
+      password: String, 
+      avatarUrl: String ) : String
 
     login (username: String, password: String): AuthPayload
   }
@@ -82,11 +87,13 @@ const resolvers = {
 
   Mutation: {
     register: async (_, args) => {
-      const { name, username, email, password } = args;
+      const { name, username, email, password, avatarUrl } = args;
 
       // validate required fields
-      if (!username || !email || !password) {
-        throw new Error("Username, email, and password are required");
+      if (!username || !email || !password || !avatarUrl) {
+        throw new Error(
+          "Username, email, password, and avatarUrl are required"
+        );
       }
 
       // validate email format
@@ -119,6 +126,7 @@ const resolvers = {
         username,
         email,
         password: hashed,
+        avatarUrl,
       };
 
       await UserModel.create(newUser);

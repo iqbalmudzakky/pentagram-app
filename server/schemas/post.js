@@ -1,9 +1,11 @@
 const { ObjectId } = require("mongodb");
 const redis = require("../config/redis");
 const PostModel = require("../models/PostModel");
+const { timeAgo } = require("../helpers/timeAgo");
 
 const typeDefs = `#graphql
   type Post {
+    _id: ID
     content: String
     tags: [String]
     imgUrl: String
@@ -12,12 +14,14 @@ const typeDefs = `#graphql
     createdAt: String
     updatedAt: String
     authorDetail: Author
+    timeAgo: String
   }
 
   type Author {
     _id: ID
     username: String
     name: String
+    avatarUrl: String
   }
 
   type Comment {
@@ -65,6 +69,7 @@ const resolvers = {
       posts = posts.map((el) => {
         el.createdAt = el.createdAt.toISOString();
         el.updatedAt = el.updatedAt.toISOString();
+        el.timeAgo = timeAgo(new Date(el.createdAt));
         return el;
       });
 
@@ -91,6 +96,7 @@ const resolvers = {
       let post = await PostModel.findById(id);
       post.createdAt = post.createdAt.toISOString();
       post.updatedAt = post.updatedAt.toISOString();
+      post.timeAgo = timeAgo(new Date(post.createdAt));
 
       // validate post
       if (!post) {
