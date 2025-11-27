@@ -11,14 +11,16 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useMutation } from "@apollo/client/react";
-import { setItem } from "expo-secure-store";
+import { getItem, setItem } from "expo-secure-store";
 
 import { loginStyles } from "../styles/loginStyles";
 import { LOGIN_USER } from "../services/authService";
+import { AuthContext } from "../contexts/authContext";
 
 export default function LoginScreen() {
   const [login, { data, loading, error }] = useMutation(LOGIN_USER);
   const navigation = useNavigation();
+  const { setIsLoggedIn } = useContext(AuthContext);
 
   const [form, setForm] = useState({
     username: "",
@@ -31,8 +33,7 @@ export default function LoginScreen() {
       const result = await login({ variables: { ...form } });
 
       setItem("token", result.data.login.token);
-
-      navigation.navigate("Main", { screen: "Home" });
+      setIsLoggedIn(true);
     } catch (err) {
       Alert.alert("Login Error", err.message);
     }

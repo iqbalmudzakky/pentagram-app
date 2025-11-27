@@ -1,11 +1,16 @@
-import React from "react";
+// import React from "react";
+import { useContext } from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
-import { profileStyles } from "../styles/profileStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
+import { deleteItemAsync } from "expo-secure-store";
+
+import { profileStyles } from "../styles/profileStyles";
+import { AuthContext } from "../contexts/authContext";
 
 export default function ProfileScreen() {
   const navigate = useNavigation();
+  const { setIsLoggedIn } = useContext(AuthContext);
 
   // Dummy profile data (logged-in user)
   const profile = {
@@ -122,10 +127,8 @@ export default function ProfileScreen() {
   };
 
   const handleLogout = async () => {
-    console.log("Logout pressed");
-    // TODO: Implement logout logic
-    await SecureStore.deleteItemAsync("token");
-    navigate.replace("Auth");
+    await deleteItemAsync("token");
+    setIsLoggedIn(false);
   };
 
   const renderGridItem = (post) => (

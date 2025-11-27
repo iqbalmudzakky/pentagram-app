@@ -21,6 +21,7 @@ export default function RegisterScreen() {
   const [register, { data, loading, error }] = useMutation(REGISTER_USER);
 
   const [form, setForm] = useState({
+    avatarUrl: "",
     name: "",
     username: "",
     email: "",
@@ -28,11 +29,12 @@ export default function RegisterScreen() {
   });
 
   const handleRegister = async () => {
-    // TODO: Implement register logic
+    console.log("button register pressed");
+
     try {
+      console.log(form, "<<< login");
+
       await register({ variables: { ...form } });
-      // console.log("Register pressed");
-      // console.log(form);
       // nanti buatkan notifikasi sukses register pada tampilan client
       navigation.navigate("Login");
     } catch (err) {
@@ -63,6 +65,15 @@ export default function RegisterScreen() {
             <Text style={registerStyles.authLogo}>Pentagram</Text>
 
             <View style={registerStyles.authForm}>
+              <TextInput
+                style={registerStyles.inputField}
+                placeholder="Avatar URL"
+                value={form.avatarUrl}
+                onChangeText={(value) => setForm({ ...form, avatarUrl: value })}
+                autoCapitalize="words"
+                placeholderTextColor="#8e8e8e"
+              />
+
               <TextInput
                 style={registerStyles.inputField}
                 placeholder="Full Name"

@@ -1,21 +1,29 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { NavigationContainer } from "@react-navigation/native";
+import { useContext } from "react";
 
-import TabNavigation from "./TabNavigation";
+import MainNavigation from "./MainNavigation";
 import AddPostScreen from "../screens/AddPostScreen";
 import PostDetailScreen from "../screens/PostDetailScreen";
 import AuthNavigation from "./AuthNavigation";
+import { AuthContext } from "../contexts/authContext";
+import SubMainNavigation from "./SubMainNavigation";
 
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigation() {
+  const { isLoggedIn } = useContext(AuthContext);
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Auth" component={AuthNavigation} />
-        <Stack.Screen name="Main" component={TabNavigation} />
-        <Stack.Screen name="AddPost" component={AddPostScreen} />
-        <Stack.Screen name="PostDetail" component={PostDetailScreen} />
+        {isLoggedIn ? (
+          <>
+            <Stack.Screen name="Main" component={MainNavigation} />
+            <Stack.Screen name="SubMain" component={SubMainNavigation} />
+          </>
+        ) : (
+          <Stack.Screen name="Auth" component={AuthNavigation} />
+        )}
 
         {/* disini implementasi tab navigation, isinya:
           1. HomeScreen (done)

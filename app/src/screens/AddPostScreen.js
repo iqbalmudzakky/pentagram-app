@@ -1,4 +1,4 @@
-import React, { use, useState } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -8,17 +8,25 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 import { addPostStyles } from "../styles/addPostStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
+import { useMutation } from "@apollo/client/react";
+import { CREATE_POST } from "../services/postService";
 
 export default function AddPostScreen() {
   const navigate = useNavigation();
+  const [createPost, { loading, error }] = useMutation(CREATE_POST);
 
-  const [imageUrl, setImageUrl] = useState("");
-  const [content, setContent] = useState("");
-  const [tag, setTag] = useState("");
+  const [form, setForm] = useState({
+    imageUrl: "",
+    content: "",
+    tag: "",
+  });
+
   const [isFocusedImageUrl, setIsFocusedImageUrl] = useState(false);
   const [isFocusedContent, setIsFocusedContent] = useState(false);
   const [isFocusedTag, setIsFocusedTag] = useState(false);
@@ -26,16 +34,23 @@ export default function AddPostScreen() {
   const defaultPlaceholder = "https://via.placeholder.com/400x300";
 
   const handleCancel = () => {
-    // TODO: Navigate back to home
-    console.log("Cancel pressed");
     navigate.goBack();
   };
 
-  const handlePost = () => {
+  const handlePost = async () => {
     // TODO: Submit post logic
-    console.log("Post pressed");
-    console.log({ imageUrl, content, tag });
-    navigate.goBack();
+    console.log("press submit post");
+
+    try {
+      // handling tag biar menjadi array
+      console.log(form);
+      // form.tag = form.tag.split(" ");
+
+      // await createPost({ variables: { ...form } });
+      // navigate.goBack();
+    } catch (err) {
+      Alert.alert("Post Error", err.message);
+    }
   };
 
   return (
@@ -71,8 +86,8 @@ export default function AddPostScreen() {
                 ]}
                 placeholder="Enter image URL"
                 placeholderTextColor="#8e8e8e"
-                value={imageUrl}
-                onChangeText={setImageUrl}
+                value={form.imageUrl}
+                onChangeText={(text) => setForm({ ...form, imageUrl: text })}
                 onFocus={() => setIsFocusedImageUrl(true)}
                 onBlur={() => setIsFocusedImageUrl(false)}
                 autoCapitalize="none"
@@ -83,7 +98,7 @@ export default function AddPostScreen() {
             {/* Image Preview */}
             <View style={addPostStyles.uploadPreview}>
               <Image
-                source={{ uri: imageUrl || defaultPlaceholder }}
+                source={{ uri: form.imageUrl || defaultPlaceholder }}
                 style={addPostStyles.previewImage}
                 resizeMode="cover"
               />
@@ -99,8 +114,8 @@ export default function AddPostScreen() {
                 ]}
                 placeholder="Write a caption..."
                 placeholderTextColor="#8e8e8e"
-                value={content}
-                onChangeText={setContent}
+                value={form.content}
+                onChangeText={(text) => setForm({ ...form, content: text })}
                 onFocus={() => setIsFocusedContent(true)}
                 onBlur={() => setIsFocusedContent(false)}
                 multiline
@@ -118,22 +133,30 @@ export default function AddPostScreen() {
                 ]}
                 placeholder="e.g., travel, food, photography"
                 placeholderTextColor="#8e8e8e"
-                value={tag}
-                onChangeText={setTag}
+                value={form.tag}
+                onChangeText={(text) => setForm({ ...form, tag: text })}
                 onFocus={() => setIsFocusedTag(true)}
                 onBlur={() => setIsFocusedTag(false)}
                 autoCapitalize="none"
               />
             </View>
-
             {/* Submit Button */}
-            <TouchableOpacity
-              style={addPostStyles.btnPrimary}
-              onPress={handlePost}
-              activeOpacity={0.8}
-            >
-              <Text style={addPostStyles.btnPrimaryText}>Post</Text>
-            </TouchableOpacity>
+            {loading ? (
+              <>
+                <Text>Submitting Post...</Text>
+                <ActivityIndicator size="large" color="#0000ff" />
+              </>
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={addPostStyles.btnPrimary}
+                  onPress={handlePost}
+                  activeOpacity={0.8}
+                >
+                  <Text style={addPostStyles.btnPrimaryText}>Post</Text>
+                </TouchableOpacity>
+              </>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

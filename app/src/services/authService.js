@@ -6,12 +6,14 @@ export const REGISTER_USER = gql`
     $username: String
     $email: String
     $password: String
+    $avatarUrl: String
   ) {
     register(
       name: $name
       username: $username
       email: $email
       password: $password
+      avatarUrl: $avatarUrl
     )
   }
 `;

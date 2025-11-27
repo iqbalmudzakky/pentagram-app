@@ -1,13 +1,21 @@
-// import React from "react";
-import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native";
-// import { Ionicons } from "@expo/vector-icons";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
+
 import { homeStyles } from "../styles/homeStyles";
 import CardPost from "../components/CardPost";
-import { useNavigation } from "@react-navigation/native";
+import { useQuery } from "@apollo/client/react";
+import { GET_ALL_POSTS } from "../services/postService";
 
 export default function HomeScreen() {
   const navigate = useNavigation();
+  const { data, loading, error } = useQuery(GET_ALL_POSTS);
 
   // Mock data for posts
   const posts = [
@@ -71,6 +79,15 @@ export default function HomeScreen() {
     navigate.navigate("AddPost");
   };
 
+  if (loading) {
+    return (
+      <SafeAreaView style={homeStyles.container} edges={["top"]}>
+        <ActivityIndicator size="large" color="#0000ff" />
+        <Text>Loading...</Text>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={homeStyles.container} edges={["top"]}>
       {/* Header */}
@@ -85,9 +102,9 @@ export default function HomeScreen() {
       <ScrollView style={homeStyles.homeContainer}>
         {/* nanti ubah ke FlatList */}
         <View style={homeStyles.postsFeed}>
-          {posts.map((post) => (
+          {data.getAllPost.map((post, index) => (
             <CardPost
-              key={post.id}
+              key={index}
               post={post}
               handleLike={handleLike}
               handleComment={handleComment}
