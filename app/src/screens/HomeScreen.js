@@ -63,6 +63,7 @@ export default function HomeScreen() {
 
   const handleViewComments = (postId) => {
     console.log("View comments for post:", postId);
+    navigate.navigate("PostDetail");
   };
 
   const handleAddPost = () => {

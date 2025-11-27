@@ -4,6 +4,7 @@ import RegisterScreen from "../screens/RegisterScreen";
 import LoginScreen from "../screens/LoginScreen";
 import TabNavigation from "./TabNavigation";
 import AddPostScreen from "../screens/AddPostScreen";
+import PostDetailScreen from "../screens/PostDetailScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -15,6 +16,7 @@ export default function AppNavigation() {
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Main" component={TabNavigation} />
         <Stack.Screen name="AddPost" component={AddPostScreen} />
+        <Stack.Screen name="PostDetail" component={PostDetailScreen} />
 
         {/* disini implementasi tab navigation, isinya:
           1. HomeScreen (done)
@@ -23,7 +25,7 @@ export default function AppNavigation() {
         */}
         {/* di bawah tab nav, nanti akan input component:
           1. AddPostScreen (done)
-          2. PostDetailScreen (static belum dibuat)
+          2. PostDetailScreen (done)
           3. CommentScreen
           4. ProfileScreenAnotherUser (belum dibuat)
           5. FollowersListScreen (belum dibuat)
