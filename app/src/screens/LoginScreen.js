@@ -103,9 +103,9 @@ export default function LoginScreen() {
         console.log("✅ Apollo cache reset");
 
         // Show success message
-        Alert.alert("Success", `Welcome back, ${user?.username || "User"}!`, [
-          { text: "OK" },
-        ]);
+        // Alert.alert("Success", `Welcome back, ${user?.username || "User"}!`, [
+        //   { text: "OK" },
+        // ]);
       } else {
         throw new Error("Failed to save login credentials");
       }

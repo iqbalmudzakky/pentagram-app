@@ -9,9 +9,12 @@ export const CREATE_POST = gql`
 export const GET_ALL_POSTS = gql`
   query GetAllPost {
     getAllPost {
+      _id
       authorDetail {
         _id
         username
+        avatarUrl
+        name
       }
       comments {
         content
@@ -31,5 +34,49 @@ export const GET_ALL_POSTS = gql`
       updatedAt
       timeAgo
     }
+  }
+`;
+
+export const GET_POST_BY_ID = gql`
+  query GetPostById($id: ID!) {
+    getPostById(id: $id) {
+      _id
+      content
+      tags
+      imgUrl
+      comments {
+        content
+        createdAt
+        updatedAt
+        username
+        avatarUrl
+      }
+      likes {
+        username
+        createdAt
+        updatedAt
+      }
+      createdAt
+      updatedAt
+      timeAgo
+      authorDetail {
+        _id
+        username
+        name
+        avatarUrl
+      }
+    }
+  }
+`;
+
+export const COMMENT_POST = gql`
+  mutation CommentPost($postId: ID!, $content: String!) {
+    commentPost(postId: $postId, content: $content)
+  }
+`;
+
+export const LIKE_POST = gql`
+  mutation LikePost($postId: ID!) {
+    likePost(postId: $postId)
   }
 `;

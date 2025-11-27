@@ -8,109 +8,196 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
+  Alert,
 } from "react-native";
 import { postDetailStyles } from "../styles/postDetailStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { useQuery, useMutation } from "@apollo/client/react";
+import { GET_POST_BY_ID, COMMENT_POST } from "../services/postService";
 
 export default function PostDetailScreen() {
-  const navigate = useNavigation();
+  const navigation = useNavigation();
+  const route = useRoute();
+
+  // Get postId from navigation params
+  const { postId } = route.params || {};
 
   const [newComment, setNewComment] = useState("");
   const [isFocused, setIsFocused] = useState(false);
 
-  // Dummy post data
-  const post = {
-    id: 1,
-    username: "johndoe",
-    profilePic: "https://via.placeholder.com/32",
-    postImage: "https://via.placeholder.com/400x300",
-    likes: 234,
-    caption: "Amazing sunset today! 🌅 #sunset #nature #photography",
-  };
+  // Fetch post detail by ID
+  const { data, loading, error, refetch } = useQuery(GET_POST_BY_ID, {
+    variables: { id: postId },
+    skip: !postId,
+    fetchPolicy: "network-only",
+  });
 
-  // Dummy comments data with state
-  const [comments, setComments] = useState([
-    {
-      id: 1,
-      username: "sarah_smith",
-      profilePic: "https://via.placeholder.com/32",
-      text: "This is absolutely stunning! 😍",
-      timestamp: "2h ago",
-    },
-    {
-      id: 2,
-      username: "mike_jones",
-      profilePic: "https://via.placeholder.com/32",
-      text: "Where is this place? I need to visit!",
-      timestamp: "3h ago",
-    },
-    {
-      id: 3,
-      username: "emma_wilson",
-      profilePic: "https://via.placeholder.com/32",
-      text: "Amazing shot! 📸",
-      timestamp: "5h ago",
-    },
-    {
-      id: 4,
-      username: "alex_photo",
-      profilePic: "https://via.placeholder.com/32",
-      text: "The colors are so vibrant! What camera did you use?",
-      timestamp: "6h ago",
-    },
-    {
-      id: 5,
-      username: "travel_lover",
-      profilePic: "https://via.placeholder.com/32",
-      text: "Added to my bucket list! 🌍",
-      timestamp: "8h ago",
-    },
-  ]);
+  // Comment mutation
+  const [commentPost, { loading: commentLoading }] = useMutation(COMMENT_POST);
 
+  // Handle back navigation
   const handleBack = () => {
-    console.log("Navigate back");
-    // TODO: Navigation back to home
-    navigate.goBack();
+    navigation.goBack();
   };
 
   const handleViewLikes = () => {
     console.log("View likes");
-    // TODO: Navigate to likes screen
+    // TODO: Navigate to likes screen if needed
   };
 
-  const handlePostComment = () => {
-    if (newComment.trim()) {
-      const comment = {
-        id: comments.length + 1,
-        username: "current_user", // Current user
-        profilePic: "https://via.placeholder.com/32",
-        text: newComment,
-        timestamp: "Just now",
-      };
-      setComments([comment, ...comments]);
+  const handlePostComment = async () => {
+    if (!newComment.trim()) {
+      return;
+    }
+
+    try {
+      console.log("🔄 Posting comment...");
+      console.log("📝 Comment:", newComment);
+      console.log("📌 Post ID:", postId);
+
+      await commentPost({
+        variables: {
+          postId: postId,
+          content: newComment.trim(),
+        },
+      });
+
+      console.log("✅ Comment posted successfully");
+
+      // Clear input
       setNewComment("");
+
+      // Refetch post to get updated comments
+      await refetch();
+      console.log("✅ Post refetched with new comment");
+
+      // Alert.alert("Success", "Comment posted successfully!");
+    } catch (err) {
+      console.error("❌ Error posting comment:", err);
+
+      let errorMessage = "Failed to post comment";
+      if (err.graphQLErrors && err.graphQLErrors.length > 0) {
+        errorMessage = err.graphQLErrors[0].message;
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+
+      Alert.alert("Error", errorMessage);
     }
   };
 
-  const renderComment = (comment) => (
-    <View key={comment.id} style={postDetailStyles.commentItemDetail}>
-      <Image
-        source={{ uri: comment.profilePic }}
-        style={postDetailStyles.profilePicSmall}
-        resizeMode="cover"
-      />
-      <View style={postDetailStyles.commentContentDetail}>
-        <Text style={postDetailStyles.commentUsernameDetail}>
-          {comment.username}
-        </Text>
-        <Text style={postDetailStyles.commentTextDetail}>{comment.text}</Text>
-        <Text style={postDetailStyles.commentTimestampDetail}>
-          {comment.timestamp}
-        </Text>
+  const renderComment = (comment, index) => {
+    // Format timestamp
+    const formatTimestamp = (dateString) => {
+      if (!dateString) return "";
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+
+      if (diffMins < 1) return "Just now";
+      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffHours < 24) return `${diffHours}h ago`;
+      if (diffDays < 7) return `${diffDays}d ago`;
+      return date.toLocaleDateString();
+    };
+
+    return (
+      <View key={index} style={postDetailStyles.commentItemDetail}>
+        <Image
+          source={{
+            uri: comment.avatarUrl || "https://via.placeholder.com/32",
+          }}
+          style={postDetailStyles.profilePicSmall}
+          resizeMode="cover"
+        />
+        <View style={postDetailStyles.commentContentDetail}>
+          <Text style={postDetailStyles.commentUsernameDetail}>
+            {comment.username}
+          </Text>
+          <Text style={postDetailStyles.commentTextDetail}>
+            {comment.content}
+          </Text>
+          <Text style={postDetailStyles.commentTimestampDetail}>
+            {formatTimestamp(comment.createdAt)}
+          </Text>
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
+
+  // Loading state
+  if (loading) {
+    return (
+      <SafeAreaView style={postDetailStyles.container}>
+        <View style={postDetailStyles.headerDetail}>
+          <TouchableOpacity onPress={handleBack}>
+            <Text style={postDetailStyles.headerBack}>← Back</Text>
+          </TouchableOpacity>
+          <Text style={postDetailStyles.headerTitleDetail}>Post</Text>
+          <View style={postDetailStyles.headerSpacer} />
+        </View>
+        <View style={postDetailStyles.loadingContainer}>
+          <ActivityIndicator size="large" color="#0095f6" />
+          <Text style={postDetailStyles.loadingText}>Loading post...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <SafeAreaView style={postDetailStyles.container}>
+        <View style={postDetailStyles.headerDetail}>
+          <TouchableOpacity onPress={handleBack}>
+            <Text style={postDetailStyles.headerBack}>← Back</Text>
+          </TouchableOpacity>
+          <Text style={postDetailStyles.headerTitleDetail}>Post</Text>
+          <View style={postDetailStyles.headerSpacer} />
+        </View>
+        <View style={postDetailStyles.errorContainer}>
+          <Text style={postDetailStyles.errorText}>Error loading post</Text>
+          <Text style={postDetailStyles.errorMessage}>{error.message}</Text>
+          <TouchableOpacity
+            style={postDetailStyles.retryButton}
+            onPress={() => refetch()}
+          >
+            <Text style={postDetailStyles.retryButtonText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // No post found
+  if (!data || !data.getPostById) {
+    return (
+      <SafeAreaView style={postDetailStyles.container}>
+        <View style={postDetailStyles.headerDetail}>
+          <TouchableOpacity onPress={handleBack}>
+            <Text style={postDetailStyles.headerBack}>← Back</Text>
+          </TouchableOpacity>
+          <Text style={postDetailStyles.headerTitleDetail}>Post</Text>
+          <View style={postDetailStyles.headerSpacer} />
+        </View>
+        <View style={postDetailStyles.errorContainer}>
+          <Text style={postDetailStyles.errorText}>Post not found</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Extract post data
+  const post = data.getPostById;
+  const author = post.authorDetail || {};
+
+  const comments = post.comments || [];
+  const likes = post.likes || [];
 
   return (
     <SafeAreaView style={postDetailStyles.container}>
@@ -137,19 +224,25 @@ export default function PostDetailScreen() {
           {/* Post Header */}
           <View style={postDetailStyles.postHeader}>
             <Image
-              source={{ uri: post.profilePic }}
+              source={{
+                uri: author.avatarUrl || "https://via.placeholder.com/32",
+              }}
               style={postDetailStyles.profilePic}
               resizeMode="cover"
             />
-            <Text style={postDetailStyles.postUsername}>{post.username}</Text>
+            <Text style={postDetailStyles.postUsername}>
+              {author.username || "Unknown"}
+            </Text>
           </View>
 
           {/* Post Image */}
-          <Image
-            source={{ uri: post.postImage }}
-            style={postDetailStyles.postImageDetail}
-            resizeMode="cover"
-          />
+          {post.imgUrl && (
+            <Image
+              source={{ uri: post.imgUrl }}
+              style={postDetailStyles.postImageDetail}
+              resizeMode="cover"
+            />
+          )}
 
           {/* Post Likes */}
           <TouchableOpacity
@@ -157,24 +250,39 @@ export default function PostDetailScreen() {
             onPress={handleViewLikes}
           >
             <Text style={postDetailStyles.postLikesText}>
-              {post.likes} likes
+              {likes.length} {likes.length === 1 ? "like" : "likes"}
             </Text>
           </TouchableOpacity>
 
           {/* Post Caption */}
-          <View style={postDetailStyles.postCaptionDetail}>
-            <Text>
-              <Text style={postDetailStyles.captionUsername}>
-                {post.username}{" "}
+          {post.content && (
+            <View style={postDetailStyles.postCaptionDetail}>
+              <Text>
+                <Text style={postDetailStyles.captionUsername}>
+                  {author.username || "Unknown"}{" "}
+                </Text>
+                <Text style={postDetailStyles.captionText}>{post.content}</Text>
               </Text>
-              <Text style={postDetailStyles.captionText}>{post.caption}</Text>
-            </Text>
-          </View>
+            </View>
+          )}
+
+          {/* Post Timestamp */}
+          {post.timeAgo && (
+            <Text style={postDetailStyles.postTimestamp}>{post.timeAgo}</Text>
+          )}
 
           {/* Comments Section */}
           <View style={postDetailStyles.commentsSection}>
-            <Text style={postDetailStyles.commentsHeader}>Comments</Text>
-            {comments.map((comment) => renderComment(comment))}
+            <Text style={postDetailStyles.commentsHeader}>
+              Comments ({comments.length})
+            </Text>
+            {comments.length === 0 ? (
+              <Text style={postDetailStyles.noCommentsText}>
+                No comments yet. Be the first to comment!
+              </Text>
+            ) : (
+              comments.map((comment, index) => renderComment(comment, index))
+            )}
           </View>
         </ScrollView>
 
@@ -191,13 +299,22 @@ export default function PostDetailScreen() {
             onChangeText={setNewComment}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
+            editable={!commentLoading}
           />
           <TouchableOpacity
-            style={postDetailStyles.commentPostBtn}
+            style={[
+              postDetailStyles.commentPostBtn,
+              commentLoading && postDetailStyles.commentPostBtnDisabled,
+            ]}
             onPress={handlePostComment}
             activeOpacity={0.7}
+            disabled={commentLoading || !newComment.trim()}
           >
-            <Text style={postDetailStyles.commentPostBtnText}>Post</Text>
+            {commentLoading ? (
+              <ActivityIndicator size="small" color="#0095f6" />
+            ) : (
+              <Text style={postDetailStyles.commentPostBtnText}>Post</Text>
+            )}
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>

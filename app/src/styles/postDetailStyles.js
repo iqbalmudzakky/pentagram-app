@@ -172,4 +172,62 @@ export const postDetailStyles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 80,
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#ffffff",
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
+    color: "#8e8e8e",
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#ffffff",
+    padding: 20,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#262626",
+    marginBottom: 8,
+  },
+  errorMessage: {
+    fontSize: 14,
+    color: "#8e8e8e",
+    textAlign: "center",
+    marginBottom: 16,
+  },
+  retryButton: {
+    backgroundColor: "#0095f6",
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    color: "#ffffff",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+  commentPostBtnDisabled: {
+    opacity: 0.5,
+  },
+  noCommentsText: {
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+    fontSize: 14,
+    color: "#8e8e8e",
+    textAlign: "center",
+  },
+  postTimestamp: {
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    fontSize: 10,
+    color: "#8e8e8e",
+    textTransform: "uppercase",
+  },
 });

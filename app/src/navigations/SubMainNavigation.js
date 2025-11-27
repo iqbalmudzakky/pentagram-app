@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import AddPostScreen from "../screens/AddPostScreen";
 import PostDetailScreen from "../screens/PostDetailScreen";
+import CommentScreen from "../screens/CommentScreen";
 
 const Stack = createNativeStackNavigator();
 
