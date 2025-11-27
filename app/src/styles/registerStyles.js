@@ -79,4 +79,17 @@ export const registerStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  errorContainer: {
+    backgroundColor: "#fee",
+    borderWidth: 1,
+    borderColor: "#fcc",
+    borderRadius: 4,
+    padding: 12,
+    marginBottom: 12,
+  },
+  errorText: {
+    color: "#c00",
+    fontSize: 13,
+    textAlign: "center",
+  },
 });

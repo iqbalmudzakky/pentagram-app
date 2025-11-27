@@ -19,13 +19,11 @@ import { AuthContext } from "../contexts/authContext";
 import client from "../services/api";
 
 export default function LoginScreen() {
-  const [loginMutation, { loading }] = useMutation(LOGIN_USER);
+  const [loginMutation, { loading }] = useMutation(LOGIN_USER, {
+    errorPolicy: "all", // Important: capture errors in result
+  });
   const navigation = useNavigation();
   const authContext = useContext(AuthContext);
-
-  // DEBUG: Log the entire context to see what's available
-  console.log("🔍 LoginScreen - AuthContext:", authContext);
-  console.log("🔍 LoginScreen - login function:", typeof authContext?.login);
 
   const { login: authLogin } = authContext;
 
@@ -34,28 +32,13 @@ export default function LoginScreen() {
     password: "",
   });
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   const handleLogin = async () => {
+    console.log("🔐 Login attempt:", form.username);
+    setErrorMessage("");
+
     try {
-      // Validate input
-      if (!form.username || !form.password) {
-        Alert.alert("Validation Error", "Please enter username and password");
-        return;
-      }
-
-      console.log("🔐 Attempting login...");
-      console.log("🔐 Username:", form.username);
-      console.log("🔐 authLogin available:", typeof authLogin);
-
-      // Check if authLogin is available
-      if (!authLogin || typeof authLogin !== "function") {
-        throw new Error(
-          "Authentication context not available. Please restart the app."
-        );
-      }
-
-      // Execute GraphQL login mutation
-      console.log(form, "<<< sebelum login");
-
       const result = await loginMutation({
         variables: {
           username: form.username,
@@ -63,86 +46,44 @@ export default function LoginScreen() {
         },
       });
 
-      console.log("✅ Login mutation result:", JSON.stringify(result, null, 2));
+      console.log("✅ Login result:", result);
+      console.log("✅ Login result.error:", result.error);
 
-      // Check if result has data
-      if (!result) {
-        throw new Error("No response from server");
+      // Check for errors in result (singular: result.error)
+      if (result.error) {
+        const errorMsg = result.error.message;
+        console.log("📝 Error from result.error:", errorMsg);
+        setErrorMessage(errorMsg);
+        return;
       }
 
-      if (result.errors && result.errors.length > 0) {
-        throw new Error(result.errors[0].message);
-      }
-
-      if (!result.data) {
-        throw new Error("Invalid response from server - no data field");
-      }
-
-      if (!result.data.login) {
-        throw new Error("Invalid response from server - no login field");
-      }
-
-      // Extract token and user from response
       const { token, user } = result.data.login;
+      await authLogin(token, user);
+      await client.resetStore();
 
-      if (!token) {
-        throw new Error("No token received from server");
-      }
-
-      console.log("✅ Token received:", token.substring(0, 20) + "...");
-      console.log("✅ User data:", user);
-
-      // Save credentials using AuthContext
-      const loginSuccess = await authLogin(token, user);
-
-      if (loginSuccess) {
-        console.log("✅ Login successful!");
-
-        // Reset Apollo cache to apply new auth headers
-        await client.resetStore();
-        console.log("✅ Apollo cache reset");
-
-        // Show success message
-        // Alert.alert("Success", `Welcome back, ${user?.username || "User"}!`, [
-        //   { text: "OK" },
-        // ]);
-      } else {
-        throw new Error("Failed to save login credentials");
-      }
+      console.log("✅ Login successful");
     } catch (err) {
-      console.error("❌ Login error:", err);
-      console.error("❌ Error type:", err.constructor.name);
-      console.error("❌ Error message:", err.message);
-      console.error("❌ Error details:", {
-        message: err.message,
-        graphQLErrors: err.graphQLErrors,
-        networkError: err.networkError,
-        name: err.name,
-      });
+      console.log("❌ Login error:", err);
+      console.log("❌ GraphQL Errors:", err.graphQLErrors);
+      console.log("❌ Network Error:", err.networkError);
 
-      let errorMessage = "An error occurred during login";
+      let errorMsg = "Login failed";
 
-      // Check for GraphQL errors first
       if (err.graphQLErrors && err.graphQLErrors.length > 0) {
-        errorMessage = err.graphQLErrors[0].message;
-      }
-      // Check for network errors
-      else if (err.networkError) {
-        if (err.networkError.statusCode === 401) {
-          errorMessage =
-            "Authentication failed. Please check your credentials.";
-        } else {
-          errorMessage = `Network error: ${
-            err.networkError.message || "Please check your connection"
-          }`;
+        errorMsg = err.graphQLErrors[0].message;
+      } else if (err.networkError && err.networkError.result) {
+        if (
+          err.networkError.result.errors &&
+          err.networkError.result.errors.length > 0
+        ) {
+          errorMsg = err.networkError.result.errors[0].message;
         }
-      }
-      // Use the error message if available
-      else if (err.message) {
-        errorMessage = err.message;
+      } else if (err.message) {
+        errorMsg = err.message;
       }
 
-      Alert.alert("Login Error", errorMessage);
+      console.log("📝 Error message to display:", errorMsg);
+      setErrorMessage(errorMsg);
     }
   };
 
@@ -169,11 +110,21 @@ export default function LoginScreen() {
             <Text style={loginStyles.authLogo}>Pentagram</Text>
 
             <View style={loginStyles.authForm}>
+              {/* Error Message Display */}
+              {errorMessage !== "" && (
+                <View style={loginStyles.errorContainer}>
+                  <Text style={loginStyles.errorText}>{errorMessage}</Text>
+                </View>
+              )}
+
               <TextInput
                 style={loginStyles.inputField}
                 placeholder="Username"
                 value={form.username}
-                onChangeText={(value) => setForm({ ...form, username: value })}
+                onChangeText={(value) => {
+                  setForm({ ...form, username: value });
+                  setErrorMessage(""); // Clear error on input
+                }}
                 autoCapitalize="none"
                 placeholderTextColor="#8e8e8e"
                 editable={!loading}
@@ -183,7 +134,10 @@ export default function LoginScreen() {
                 style={loginStyles.inputField}
                 placeholder="Password"
                 value={form.password}
-                onChangeText={(value) => setForm({ ...form, password: value })}
+                onChangeText={(value) => {
+                  setForm({ ...form, password: value });
+                  setErrorMessage("");
+                }}
                 secureTextEntry
                 autoCapitalize="none"
                 placeholderTextColor="#8e8e8e"

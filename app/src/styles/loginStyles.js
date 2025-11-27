@@ -80,4 +80,17 @@ export const loginStyles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#fafafa",
   },
+  errorContainer: {
+    backgroundColor: "#fee",
+    borderWidth: 1,
+    borderColor: "#fcc",
+    borderRadius: 4,
+    padding: 12,
+    marginBottom: 12,
+  },
+  errorText: {
+    color: "#c00",
+    fontSize: 13,
+    textAlign: "center",
+  },
 });
