@@ -14,7 +14,7 @@ import {
 import { postDetailStyles } from "../styles/postDetailStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { useQuery, useMutation } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { GET_POST_BY_ID, COMMENT_POST } from "../services/postService";
 
 export default function PostDetailScreen() {

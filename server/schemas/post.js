@@ -1,6 +1,8 @@
 const { ObjectId } = require("mongodb");
-const redis = require("../config/redis");
+
 const PostModel = require("../models/PostModel");
+const UserModel = require("../models/UserModel");
+const redis = require("../config/redis");
 const { timeAgo } = require("../helpers/timeAgo");
 
 const typeDefs = `#graphql
@@ -29,6 +31,7 @@ const typeDefs = `#graphql
     username: String
     createdAt: String
     updatedAt: String
+    avatarUrl: String
   }
 
   type Like {
@@ -97,6 +100,11 @@ const resolvers = {
       post.createdAt = post.createdAt.toISOString();
       post.updatedAt = post.updatedAt.toISOString();
       post.timeAgo = timeAgo(new Date(post.createdAt));
+      post.comments = post.comments.map((el) => {
+        el.createdAt = el.createdAt.toISOString();
+        el.updatedAt = el.updatedAt.toISOString();
+        return el;
+      });
 
       // validate post
       if (!post) {
@@ -142,6 +150,9 @@ const resolvers = {
       // check authentication
       const { username } = auth();
 
+      const user = await UserModel.findByUsername(username);
+      const avatarUrl = user ? user.avatarUrl : null;
+
       // validate inputs
       if (!postId) {
         throw new Error("post id is required");
@@ -160,6 +171,7 @@ const resolvers = {
 
       // create new comment
       const newComment = {
+        avatarUrl,
         content,
         username,
         createdAt: new Date(),

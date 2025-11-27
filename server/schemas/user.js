@@ -8,6 +8,7 @@ const typeDefs = `#graphql
     name: String
     username: String
     email: String
+    avatarUrl: String
     follower: [Follower]
     following: [Following]
   }
@@ -16,12 +17,14 @@ const typeDefs = `#graphql
     _id: ID
     name: String
     username: String
+    avatarUrl: String
   }
 
   type Following {
     _id: ID
     name: String
     username: String
+    avatarUrl: String
   }
 
   type AuthPayload {

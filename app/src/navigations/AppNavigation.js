@@ -23,12 +23,6 @@ export default function AppNavigation() {
           <Stack.Screen name="Auth" component={AuthNavigation} />
         )}
 
-        {/* disini implementasi tab navigation, isinya:
-          1. HomeScreen (done)
-          2. SearchScreen (done)
-          3. ProfileScreenUser (done)
-        */}
-
         {/* di bawah tab nav, nanti akan input component:
           1. AddPostScreen (done)
           2. PostDetailScreen (done)

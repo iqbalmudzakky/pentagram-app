@@ -29,11 +29,6 @@ export default function MainNavigation() {
         tabBarInactiveTintColor: "#8e8e8e",
       })}
     >
-      {/* disini implementasi tab navigation, isinya:
-      1. HomeScreen (done)
-      2. SearchScreen (done)
-      3. ProfileScreenUser (belum dibuat)
-    */}
       <Tab.Screen
         options={{
           headerShown: false,

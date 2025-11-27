@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext, useMemo } from "react";
 import {
   View,
   Text,
@@ -6,115 +6,198 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
+  ActivityIndicator,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { useQuery, useMutation } from "@apollo/client/react";
+import { useNavigation } from "@react-navigation/native";
+
 import { searchStyles } from "../styles/searchStyles";
+import { AuthContext } from "../contexts/authContext";
+import {
+  UNFOLLOW_USER,
+  FOLLOW_USER,
+  GET_ALL_USERS,
+} from "../services/userServices.js";
 
 export default function SearchScreen() {
+  const navigation = useNavigation();
   const [searchQuery, setSearchQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
 
-  // Mock user data with follow status
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      username: "johndoe",
-      name: "John Doe",
-      profilePic:
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVe88A77vOpTzUjVqQf2Zq2lqdyB6KtHIwUg&s",
-      isFollowing: false,
-    },
-    {
-      id: 2,
-      username: "janedoe",
-      name: "Jane Doe",
-      profilePic: "https://via.placeholder.com/40",
-      isFollowing: true,
-    },
-    {
-      id: 3,
-      username: "traveler_mike",
-      name: "Mike Anderson",
-      profilePic: "https://via.placeholder.com/40",
-      isFollowing: false,
-    },
-    {
-      id: 4,
-      username: "sarah_smith",
-      name: "Sarah Smith",
-      profilePic: "https://via.placeholder.com/40",
-      isFollowing: true,
-    },
-    {
-      id: 5,
-      username: "emma_wilson",
-      name: "Emma Wilson",
-      profilePic: "https://via.placeholder.com/40",
-      isFollowing: false,
-    },
-    {
-      id: 6,
-      username: "alex_photo",
-      name: "Alex Johnson",
-      profilePic: "https://via.placeholder.com/40",
-      isFollowing: false,
-    },
-  ]);
+  // Get logged-in user from AuthContext
+  const { user: loggedUser } = useContext(AuthContext);
 
-  const handleFollowToggle = (userId) => {
-    setUsers((prevUsers) =>
-      prevUsers.map((user) =>
-        user.id === userId ? { ...user, isFollowing: !user.isFollowing } : user
-      )
+  // Fetch all users from GraphQL backend
+  const { data, loading, error, refetch } = useQuery(GET_ALL_USERS, {
+    fetchPolicy: "network-only",
+  });
+
+  // Follow mutation
+  const [followUser, { loading: followLoading }] = useMutation(FOLLOW_USER, {
+    onCompleted: () => {
+      refetch();
+    },
+    onError: (error) => {
+      Alert.alert("Error", error.message);
+    },
+  });
+
+  // Unfollow mutation
+  const [unfollowUser, { loading: unfollowLoading }] = useMutation(
+    UNFOLLOW_USER,
+    {
+      onCompleted: () => {
+        refetch();
+      },
+      onError: (error) => {
+        Alert.alert("Error", error.message);
+      },
+    }
+  );
+
+  // Extract users from GraphQL response
+  const allUsers = data?.getUsers || [];
+
+  // Filter out the logged-in user and apply search query
+  const filteredUsers = useMemo(() => {
+    if (!loggedUser) return [];
+
+    // Remove logged-in user from list
+    let users = allUsers.filter((user) => user._id !== loggedUser._id);
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase().trim();
+      users = users.filter(
+        (user) =>
+          user.username?.toLowerCase().includes(query) ||
+          user.name?.toLowerCase().includes(query)
+      );
+    }
+
+    return users;
+  }, [allUsers, loggedUser, searchQuery]);
+
+  // Check if logged-in user is following a specific user
+  const isFollowingUser = (user) => {
+    if (!loggedUser || !user.follower) return false;
+    return user.follower.some((follower) => follower._id === loggedUser._id);
+  };
+
+  // Handle follow/unfollow toggle
+  const handleFollowToggle = async (user) => {
+    if (!user) return;
+
+    const isFollowing = isFollowingUser(user);
+
+    try {
+      if (isFollowing) {
+        // Unfollow
+        await unfollowUser({
+          variables: { followingId: user._id },
+        });
+      } else {
+        // Follow
+        await followUser({
+          variables: { followingId: user._id },
+        });
+      }
+    } catch (error) {
+      console.error("Follow/Unfollow error:", error);
+    }
+  };
+
+  // Navigate to user profile (OTHER user, not logged-in user)
+  const handleUserPress = (userId) => {
+    navigation.navigate("SubMain", {
+      screen: "ProfileOther",
+      params: { userId },
+    });
+  };
+
+  // Render individual user item
+  const renderUserItem = (user) => {
+    const isFollowing = isFollowingUser(user);
+
+    return (
+      <TouchableOpacity
+        key={user._id}
+        style={searchStyles.userItem}
+        onPress={() => handleUserPress(user._id)}
+        activeOpacity={0.9}
+      >
+        <Image
+          source={{
+            uri: user.avatarUrl || "https://via.placeholder.com/40",
+          }}
+          style={searchStyles.profilePic}
+          resizeMode="cover"
+        />
+        <View style={searchStyles.userInfo}>
+          <Text style={searchStyles.userUsername}>{user.username}</Text>
+          <Text style={searchStyles.userName}>{user.name || "No name"}</Text>
+        </View>
+        <TouchableOpacity
+          style={
+            isFollowing ? searchStyles.btnFollowing : searchStyles.btnFollow
+          }
+          onPress={() => handleFollowToggle(user)}
+          activeOpacity={0.8}
+          disabled={followLoading || unfollowLoading}
+        >
+          {followLoading || unfollowLoading ? (
+            <ActivityIndicator
+              size="small"
+              color={isFollowing ? "#262626" : "#ffffff"}
+            />
+          ) : (
+            <Text
+              style={
+                isFollowing
+                  ? searchStyles.btnFollowingText
+                  : searchStyles.btnFollowText
+              }
+            >
+              {isFollowing ? "Following" : "Follow"}
+            </Text>
+          )}
+        </TouchableOpacity>
+      </TouchableOpacity>
     );
   };
 
-  const handleUserPress = (userId) => {
-    console.log("Navigate to user profile:", userId);
-  };
+  // Loading state
+  if (loading) {
+    return (
+      <SafeAreaView style={searchStyles.container}>
+        <View style={searchStyles.loadingContainer}>
+          <ActivityIndicator size="large" color="#0095f6" />
+          <Text style={searchStyles.loadingText}>Loading users...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
-  const filteredUsers = users.filter(
-    (user) =>
-      user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const renderUserItem = (user) => (
-    <TouchableOpacity
-      key={user.id}
-      style={searchStyles.userItem}
-      onPress={() => handleUserPress(user.id)}
-      activeOpacity={0.9}
-    >
-      <Image
-        source={{ uri: user.profilePic }}
-        style={searchStyles.profilePic}
-        resizeMode="cover"
-      />
-      <View style={searchStyles.userInfo}>
-        <Text style={searchStyles.userUsername}>{user.username}</Text>
-        <Text style={searchStyles.userName}>{user.name}</Text>
-      </View>
-      <TouchableOpacity
-        style={
-          user.isFollowing ? searchStyles.btnFollowing : searchStyles.btnFollow
-        }
-        onPress={() => handleFollowToggle(user.id)}
-        activeOpacity={0.8}
-      >
-        <Text
-          style={
-            user.isFollowing
-              ? searchStyles.btnFollowingText
-              : searchStyles.btnFollowText
-          }
-        >
-          {user.isFollowing ? "Following" : "Follow"}
-        </Text>
-      </TouchableOpacity>
-    </TouchableOpacity>
-  );
+  // Error state
+  if (error) {
+    return (
+      <SafeAreaView style={searchStyles.container}>
+        <View style={searchStyles.errorContainer}>
+          <Text style={searchStyles.errorText}>Error loading users</Text>
+          <Text style={searchStyles.errorMessage}>{error.message}</Text>
+          <TouchableOpacity
+            style={searchStyles.retryButton}
+            onPress={() => refetch()}
+          >
+            <Text style={searchStyles.retryButtonText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={searchStyles.container}>
@@ -146,7 +229,15 @@ export default function SearchScreen() {
 
       {/* Search Results */}
       <ScrollView style={searchStyles.searchResults}>
-        {filteredUsers.map((user) => renderUserItem(user))}
+        {filteredUsers.length === 0 ? (
+          <View style={searchStyles.emptyContainer}>
+            <Text style={searchStyles.emptyText}>
+              {searchQuery.trim() ? "No users found" : "No users to display"}
+            </Text>
+          </View>
+        ) : (
+          filteredUsers.map((user) => renderUserItem(user))
+        )}
       </ScrollView>
     </SafeAreaView>
   );

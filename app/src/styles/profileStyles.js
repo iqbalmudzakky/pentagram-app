@@ -186,4 +186,87 @@ export const profileStyles = StyleSheet.create({
     fontSize: 14,
     color: "#8e8e8e",
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#ffffff",
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
+    color: "#8e8e8e",
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#ffffff",
+    padding: 20,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#262626",
+    marginBottom: 8,
+  },
+  errorMessage: {
+    fontSize: 14,
+    color: "#8e8e8e",
+    textAlign: "center",
+    marginBottom: 16,
+  },
+  retryButton: {
+    backgroundColor: "#0095f6",
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    color: "#ffffff",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+  followButton: {
+    backgroundColor: "#0095f6",
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    alignItems: "center",
+    marginTop: 12,
+  },
+  followButtonText: {
+    color: "#ffffff",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+  followingButton: {
+    backgroundColor: "#efefef",
+    borderWidth: 1,
+    borderColor: "#dbdbdb",
+  },
+  followingButtonText: {
+    color: "#262626",
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  noPostsText: {
+    paddingVertical: 40,
+    fontSize: 14,
+    color: "#8e8e8e",
+    textAlign: "center",
+  },
+  noFollowersText: {
+    paddingVertical: 20,
+    fontSize: 14,
+    color: "#8e8e8e",
+    textAlign: "center",
+  },
+  noFollowingText: {
+    paddingVertical: 20,
+    fontSize: 14,
+    color: "#8e8e8e",
+    textAlign: "center",
+  },
 });

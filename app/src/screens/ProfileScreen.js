@@ -1,5 +1,4 @@
-// import React from "react";
-import { useContext } from "react";
+import { useContext, useMemo } from "react";
 import {
   View,
   Text,
@@ -7,110 +6,58 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
+import { useQuery } from "@apollo/client/react";
 
 import { profileStyles } from "../styles/profileStyles";
 import { AuthContext } from "../contexts/authContext";
 import client from "../services/api";
+import { GET_USER_PROFILE, GET_USER_POSTS } from "../services/userServices.js";
 
 export default function ProfileScreen() {
-  const navigate = useNavigation();
-  const { user, logout: authLogout } = useContext(AuthContext);
+  const navigation = useNavigation();
 
-  // Dummy profile data (logged-in user)
-  const profile = {
-    username: user?.username || "johndoe",
-    fullname: user?.name || "John Doe",
-    bio: "Explorer • Photographer • Traveler",
-    profilePic: "https://via.placeholder.com/100",
-    stats: {
-      posts: 12,
-      followers: 1200,
-      following: 300,
-    },
-  };
+  // Get logged-in user from AuthContext (THIS SCREEN IS ONLY FOR LOGGED-IN USER)
+  const { user: loggedUser, logout: authLogout } = useContext(AuthContext);
 
-  // Dummy posts grid data
-  const posts = [
-    { id: 1, image: "https://via.placeholder.com/130" },
-    { id: 2, image: "https://via.placeholder.com/130" },
-    { id: 3, image: "https://via.placeholder.com/130" },
-    { id: 4, image: "https://via.placeholder.com/130" },
-    { id: 5, image: "https://via.placeholder.com/130" },
-    { id: 6, image: "https://via.placeholder.com/130" },
-    { id: 7, image: "https://via.placeholder.com/130" },
-    { id: 8, image: "https://via.placeholder.com/130" },
-    { id: 9, image: "https://via.placeholder.com/130" },
-  ];
+  // Fetch ONLY the logged-in user's profile
+  const {
+    data: userData,
+    loading: userLoading,
+    error: userError,
+    refetch: refetchUser,
+  } = useQuery(GET_USER_PROFILE, {
+    variables: { _id: loggedUser?._id },
+    skip: !loggedUser?._id,
+    fetchPolicy: "network-only",
+  });
 
-  // Dummy followers data
-  const followers = [
-    {
-      id: 1,
-      username: "sarah_smith",
-      fullname: "Sarah Smith",
-      profilePic: "https://via.placeholder.com/40",
-    },
-    {
-      id: 2,
-      username: "mike_jones",
-      fullname: "Mike Jones",
-      profilePic: "https://via.placeholder.com/40",
-    },
-    {
-      id: 3,
-      username: "emma_wilson",
-      fullname: "Emma Wilson",
-      profilePic: "https://via.placeholder.com/40",
-    },
-    {
-      id: 4,
-      username: "alex_photo",
-      fullname: "Alex Johnson",
-      profilePic: "https://via.placeholder.com/40",
-    },
-    {
-      id: 5,
-      username: "travel_lover",
-      fullname: "Travel Enthusiast",
-      profilePic: "https://via.placeholder.com/40",
-    },
-  ];
+  // Fetch all posts (will filter by logged-in user)
+  const {
+    data: postsData,
+    loading: postsLoading,
+    error: postsError,
+  } = useQuery(GET_USER_POSTS, {
+    fetchPolicy: "network-only",
+  });
 
-  // Dummy following data
-  const following = [
-    {
-      id: 1,
-      username: "janedoe",
-      fullname: "Jane Doe",
-      profilePic: "https://via.placeholder.com/40",
-    },
-    {
-      id: 2,
-      username: "traveler_mike",
-      fullname: "Mike Anderson",
-      profilePic: "https://via.placeholder.com/40",
-    },
-    {
-      id: 3,
-      username: "fitness_guru",
-      fullname: "Fitness Expert",
-      profilePic: "https://via.placeholder.com/40",
-    },
-    {
-      id: 4,
-      username: "foodie_life",
-      fullname: "Foodie Adventures",
-      profilePic: "https://via.placeholder.com/40",
-    },
-  ];
+  // Extract logged-in user data
+  const profileUser = userData?.getUserById;
+  const allPosts = postsData?.getAllPost || [];
+
+  // Filter posts by logged-in user ONLY
+  const userPosts = useMemo(() => {
+    if (!profileUser || !allPosts.length) return [];
+    return allPosts.filter(
+      (post) => post.authorDetail?._id === profileUser._id
+    );
+  }, [allPosts, profileUser]);
 
   const handleBack = () => {
-    console.log("Navigate back");
-    // TODO: Navigation logic
-    navigate.goBack();
+    navigation.goBack();
   };
 
   const handleViewFollowers = () => {
@@ -125,12 +72,19 @@ export default function ProfileScreen() {
 
   const handlePostPress = (postId) => {
     console.log("View post:", postId);
-    // TODO: Navigate to post detail
+    navigation.navigate("SubMain", {
+      screen: "PostDetail",
+      params: { postId },
+    });
   };
 
   const handleUserPress = (userId) => {
     console.log("View user profile:", userId);
-    // TODO: Navigate to user profile
+    // Navigate to ProfileOther screen (NOT this ProfileScreen)
+    navigation.navigate("SubMain", {
+      screen: "ProfileOther",
+      params: { userId },
+    });
   };
 
   const handleLogout = async () => {
@@ -164,13 +118,13 @@ export default function ProfileScreen() {
 
   const renderGridItem = (post) => (
     <TouchableOpacity
-      key={post.id}
+      key={post._id}
       style={profileStyles.gridItem}
-      onPress={() => handlePostPress(post.id)}
+      onPress={() => handlePostPress(post._id)}
       activeOpacity={0.8}
     >
       <Image
-        source={{ uri: post.image }}
+        source={{ uri: post.imgUrl || "https://via.placeholder.com/130" }}
         style={profileStyles.gridItemImage}
         resizeMode="cover"
       />
@@ -179,56 +133,96 @@ export default function ProfileScreen() {
 
   const renderFollowerItem = (user) => (
     <TouchableOpacity
-      key={user.id}
+      key={user._id}
       style={profileStyles.profileListItem}
-      onPress={() => handleUserPress(user.id)}
+      onPress={() => handleUserPress(user._id)}
       activeOpacity={0.9}
     >
       <Image
-        source={{ uri: user.profilePic }}
+        source={{ uri: user.avatarUrl || "https://via.placeholder.com/40" }}
         style={profileStyles.profileListPic}
         resizeMode="cover"
       />
       <View style={profileStyles.profileListInfo}>
         <Text style={profileStyles.profileListUsername}>{user.username}</Text>
-        <Text style={profileStyles.profileListName}>{user.fullname}</Text>
+        <Text style={profileStyles.profileListName}>{user.name}</Text>
       </View>
     </TouchableOpacity>
   );
 
+  // Loading state
+  if (userLoading || postsLoading) {
+    return (
+      <SafeAreaView style={profileStyles.container}>
+        <View style={profileStyles.loadingContainer}>
+          <ActivityIndicator size="large" color="#0095f6" />
+          <Text style={profileStyles.loadingText}>Loading profile...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Error state
+  if (userError) {
+    return (
+      <SafeAreaView style={profileStyles.container}>
+        <View style={profileStyles.errorContainer}>
+          <Text style={profileStyles.errorText}>Error loading profile</Text>
+          <Text style={profileStyles.errorMessage}>{userError.message}</Text>
+          <TouchableOpacity
+            style={profileStyles.retryButton}
+            onPress={() => refetchUser()}
+          >
+            <Text style={profileStyles.retryButtonText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // No user found
+  if (!profileUser) {
+    return (
+      <SafeAreaView style={profileStyles.container}>
+        <View style={profileStyles.errorContainer}>
+          <Text style={profileStyles.errorText}>User not found</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Extract data
+  const followers = profileUser.follower || [];
+  const following = profileUser.following || [];
+
   return (
     <SafeAreaView style={profileStyles.container}>
-      {/* Header */}
-      <View style={profileStyles.headerProfile}>
-        <TouchableOpacity onPress={handleBack}>
-          <Text style={profileStyles.headerBack}>← Back</Text>
-        </TouchableOpacity>
-        <Text style={profileStyles.headerTitleProfile}>{profile.username}</Text>
-        <View style={profileStyles.headerSpacer} />
-      </View>
-
       {/* Scrollable Content */}
       <ScrollView contentContainerStyle={profileStyles.scrollContent}>
         {/* Profile Info Section */}
         <View style={profileStyles.profileInfoSection}>
           <View style={profileStyles.profilePhotoWrapper}>
             <Image
-              source={{ uri: profile.profilePic }}
+              source={{
+                uri: profileUser.avatarUrl || "https://via.placeholder.com/100",
+              }}
               style={profileStyles.profilePhotoLarge}
               resizeMode="cover"
             />
           </View>
           <View style={profileStyles.profileDetails}>
             <Text style={profileStyles.profileUsernameLarge}>
-              {profile.username}
+              {profileUser.username}
             </Text>
             <Text style={profileStyles.profileFullname}>
-              {profile.fullname}
+              {profileUser.name || profileUser.username}
             </Text>
-            <Text style={profileStyles.profileBio}>{profile.bio}</Text>
+            <Text style={profileStyles.profileBio}>
+              {profileUser.email || "No bio available"}
+            </Text>
           </View>
 
-          {/* Logout Button */}
+          {/* Logout Button (ONLY for logged-in user) */}
           <TouchableOpacity
             style={profileStyles.logoutButton}
             onPress={handleLogout}
@@ -241,51 +235,71 @@ export default function ProfileScreen() {
         {/* Stats Row */}
         <View style={profileStyles.profileStatsRow}>
           <View style={profileStyles.statItemProfile}>
-            <Text style={profileStyles.statNumber}>{profile.stats.posts}</Text>
+            <Text style={profileStyles.statNumber}>{userPosts.length}</Text>
             <Text style={profileStyles.statLabel}>Posts</Text>
           </View>
           <TouchableOpacity
             style={profileStyles.statItemProfile}
             onPress={handleViewFollowers}
           >
-            <Text style={profileStyles.statNumber}>
-              {profile.stats.followers.toLocaleString()}
-            </Text>
+            <Text style={profileStyles.statNumber}>{followers.length}</Text>
             <Text style={profileStyles.statLabel}>Followers</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={profileStyles.statItemProfile}
             onPress={handleViewFollowing}
           >
-            <Text style={profileStyles.statNumber}>
-              {profile.stats.following}
-            </Text>
+            <Text style={profileStyles.statNumber}>{following.length}</Text>
             <Text style={profileStyles.statLabel}>Following</Text>
           </TouchableOpacity>
         </View>
 
         {/* Posts Grid */}
         <View style={profileStyles.postsGridSection}>
-          <Text style={profileStyles.postsGridHeader}>Posts</Text>
-          <View style={profileStyles.postsGrid}>
-            {posts.map((post) => renderGridItem(post))}
-          </View>
+          <Text style={profileStyles.postsGridHeader}>
+            Posts ({userPosts.length})
+          </Text>
+          {userPosts.length === 0 ? (
+            <Text style={profileStyles.noPostsText}>
+              You haven't posted yet
+            </Text>
+          ) : (
+            <View style={profileStyles.postsGrid}>
+              {userPosts.map((post) => renderGridItem(post))}
+            </View>
+          )}
         </View>
 
         {/* Followers List */}
         <View style={profileStyles.profileListSection}>
-          <Text style={profileStyles.profileListHeader}>Followers</Text>
-          <View style={profileStyles.profileList}>
-            {followers.map((user) => renderFollowerItem(user))}
-          </View>
+          <Text style={profileStyles.profileListHeader}>
+            Followers ({followers.length})
+          </Text>
+          {followers.length === 0 ? (
+            <Text style={profileStyles.noFollowersText}>
+              You don't have any followers yet
+            </Text>
+          ) : (
+            <View style={profileStyles.profileList}>
+              {followers.map((user) => renderFollowerItem(user))}
+            </View>
+          )}
         </View>
 
         {/* Following List */}
         <View style={profileStyles.profileListSection}>
-          <Text style={profileStyles.profileListHeader}>Following</Text>
-          <View style={profileStyles.profileList}>
-            {following.map((user) => renderFollowerItem(user))}
-          </View>
+          <Text style={profileStyles.profileListHeader}>
+            Following ({following.length})
+          </Text>
+          {following.length === 0 ? (
+            <Text style={profileStyles.noFollowingText}>
+              You're not following anyone yet
+            </Text>
+          ) : (
+            <View style={profileStyles.profileList}>
+              {following.map((user) => renderFollowerItem(user))}
+            </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
