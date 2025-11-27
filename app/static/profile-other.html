@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Profile - Instagram Clone</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Header -->
+    <div class="header-profile">
+      <a href="./home.html" class="header-back">← Back</a>
+      <div class="header-title-profile">janedoe</div>
+      <div class="header-spacer"></div>
+    </div>
+
+    <!-- Profile Container -->
+    <div class="profile-container">
+      <!-- Profile Info Section -->
+      <div class="profile-info-section">
+        <div class="profile-photo-wrapper">
+          <img
+            src="https://via.placeholder.com/100"
+            alt="Profile"
+            class="profile-photo-large"
+          />
+        </div>
+        <div class="profile-details">
+          <h2 class="profile-username-large">janedoe</h2>
+          <p class="profile-fullname">Jane Doe</p>
+          <p class="profile-bio">Food lover • Traveler • Dreamer</p>
+
+          <!-- Follow Button (Only on Other User's Profile) -->
+          <button class="btn-follow-profile">Follow</button>
+          <!-- Alternative for following state: -->
+          <!-- <button class="btn-following-profile">Following</button> -->
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="profile-stats-row">
+        <div class="stat-item-profile">
+          <span class="stat-number">18</span>
+          <span class="stat-label">Posts</span>
+        </div>
+        <div class="stat-item-profile">
+          <a href="#followers" class="stat-link">
+            <span class="stat-number">850</span>
+            <span class="stat-label">Followers</span>
+          </a>
+        </div>
+        <div class="stat-item-profile">
+          <a href="#following" class="stat-link">
+            <span class="stat-number">420</span>
+            <span class="stat-label">Following</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Posts Grid -->
+      <div class="posts-grid-section">
+        <div class="posts-grid-header">Posts</div>
+        <div class="posts-grid">
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 1" />
+          </div>
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 2" />
+          </div>
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 3" />
+          </div>
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 4" />
+          </div>
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 5" />
+          </div>
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 6" />
+          </div>
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 7" />
+          </div>
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 8" />
+          </div>
+          <div class="grid-item">
+            <img src="https://via.placeholder.com/130" alt="Post 9" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Followers List Section -->
+      <div class="profile-list-section" id="followers">
+        <div class="profile-list-header">Followers</div>
+        <div class="profile-list">
+          <!-- Follower 1 -->
+          <div class="profile-list-item">
+            <img
+              src="https://via.placeholder.com/40"
+              alt="Profile"
+              class="profile-list-pic"
+            />
+            <div class="profile-list-info">
+              <div class="profile-list-username">johndoe</div>
+              <div class="profile-list-name">John Doe</div>
+            </div>
+          </div>
+
+          <!-- Follower 2 -->
+          <div class="profile-list-item">
+            <img
+              src="https://via.placeholder.com/40"
+              alt="Profile"
+              class="profile-list-pic"
+            />
+            <div class="profile-list-info">
+              <div class="profile-list-username">sarah_smith</div>
+              <div class="profile-list-name">Sarah Smith</div>
+            </div>
+          </div>
+
+          <!-- Follower 3 -->
+          <div class="profile-list-item">
+            <img
+              src="https://via.placeholder.com/40"
+              alt="Profile"
+              class="profile-list-pic"
+            />
+            <div class="profile-list-info">
+              <div class="profile-list-username">emma_wilson</div>
+              <div class="profile-list-name">Emma Wilson</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Following List Section -->
+      <div class="profile-list-section" id="following">
+        <div class="profile-list-header">Following</div>
+        <div class="profile-list">
+          <!-- Following 1 -->
+          <div class="profile-list-item">
+            <img
+              src="https://via.placeholder.com/40"
+              alt="Profile"
+              class="profile-list-pic"
+            />
+            <div class="profile-list-info">
+              <div class="profile-list-username">traveler_mike</div>
+              <div class="profile-list-name">Mike Anderson</div>
+            </div>
+          </div>
+
+          <!-- Following 2 -->
+          <div class="profile-list-item">
+            <img
+              src="https://via.placeholder.com/40"
+              alt="Profile"
+              class="profile-list-pic"
+            />
+            <div class="profile-list-info">
+              <div class="profile-list-username">fitness_guru</div>
+              <div class="profile-list-name">Fitness Expert</div>
+            </div>
+          </div>
+
+          <!-- Following 3 -->
+          <div class="profile-list-item">
+            <img
+              src="https://via.placeholder.com/40"
+              alt="Profile"
+              class="profile-list-pic"
+            />
+            <div class="profile-list-info">
+              <div class="profile-list-username">photo_ninja</div>
+              <div class="profile-list-name">Photography Ninja</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

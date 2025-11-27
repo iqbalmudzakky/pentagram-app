@@ -3,6 +3,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import HomeScreen from "../screens/HomeScreen";
 import SearchScreen from "../screens/SearchScreen";
+import ProfileScreen from "../screens/ProfileScreen";
 
 const Tab = createBottomTabNavigator();
 
@@ -17,6 +18,8 @@ export default function TabNavigation() {
             iconName = focused ? "home" : "home-outline";
           } else if (route.name === "Search") {
             iconName = focused ? "search" : "search-outline";
+          } else if (route.name === "Profile") {
+            iconName = focused ? "person" : "person-outline";
           }
 
           // You can return any component that you like here!
@@ -44,6 +47,13 @@ export default function TabNavigation() {
         }}
         name="Search"
         component={SearchScreen}
+      />
+      <Tab.Screen
+        options={{
+          headerShown: false,
+        }}
+        name="Profile"
+        component={ProfileScreen}
       />
     </Tab.Navigator>
   );

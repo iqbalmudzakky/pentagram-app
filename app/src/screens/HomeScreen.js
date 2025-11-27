@@ -83,6 +83,7 @@ export default function HomeScreen() {
 
       {/* Posts Feed */}
       <ScrollView style={homeStyles.homeContainer}>
+        {/* nanti ubah ke FlatList */}
         <View style={homeStyles.postsFeed}>
           {posts.map((post) => (
             <CardPost
