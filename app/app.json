@@ -26,7 +26,7 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "API_URL": "https://qxfsxxnh-4000.asse.devtunnels.ms/"
+      "API_URL": "http://192.168.1.5:4000"
     },
     "plugins": [
       "expo-secure-store"

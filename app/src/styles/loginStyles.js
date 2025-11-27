@@ -74,4 +74,10 @@ export const loginStyles = StyleSheet.create({
     color: "#0095f6",
     fontWeight: "600",
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fafafa",
+  },
 });

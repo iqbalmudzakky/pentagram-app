@@ -7,7 +7,7 @@ import ProfileScreen from "../screens/ProfileScreen";
 
 const Tab = createBottomTabNavigator();
 
-export default function TabNavigation() {
+export default function MainNavigation() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({

@@ -1,21 +1,28 @@
 // import React from "react";
 import { useContext } from "react";
-import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
-import { deleteItemAsync } from "expo-secure-store";
 
 import { profileStyles } from "../styles/profileStyles";
 import { AuthContext } from "../contexts/authContext";
+import client from "../services/api";
 
 export default function ProfileScreen() {
   const navigate = useNavigation();
-  const { setIsLoggedIn } = useContext(AuthContext);
+  const { user, logout: authLogout } = useContext(AuthContext);
 
   // Dummy profile data (logged-in user)
   const profile = {
-    username: "johndoe",
-    fullname: "John Doe",
+    username: user?.username || "johndoe",
+    fullname: user?.name || "John Doe",
     bio: "Explorer • Photographer • Traveler",
     profilePic: "https://via.placeholder.com/100",
     stats: {
@@ -127,8 +134,32 @@ export default function ProfileScreen() {
   };
 
   const handleLogout = async () => {
-    await deleteItemAsync("token");
-    setIsLoggedIn(false);
+    Alert.alert("Logout", "Are you sure you want to logout?", [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Logout",
+        onPress: async () => {
+          console.log("🔓 Logging out...");
+          try {
+            // Clear Apollo cache
+            await client.clearStore();
+            console.log("✅ Apollo cache cleared");
+
+            // Logout via AuthContext
+            await authLogout();
+            console.log("✅ Logout complete");
+          } catch (error) {
+            console.error("❌ Logout error:", error);
+            // Still attempt logout even if cache clear fails
+            await authLogout();
+          }
+        },
+        style: "destructive",
+      },
+    ]);
   };
 
   const renderGridItem = (post) => (

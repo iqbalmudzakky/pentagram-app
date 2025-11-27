@@ -15,11 +15,14 @@ import { addPostStyles } from "../styles/addPostStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useMutation } from "@apollo/client/react";
-import { CREATE_POST } from "../services/postService";
+import { CREATE_POST, GET_ALL_POSTS } from "../services/postService";
 
 export default function AddPostScreen() {
   const navigate = useNavigation();
-  const [createPost, { loading, error }] = useMutation(CREATE_POST);
+  const [createPost, { loading, error }] = useMutation(CREATE_POST, {
+    refetchQueries: [{ query: GET_ALL_POSTS }],
+    awaitRefetchQueries: true, // Wait for refetch to complete
+  });
 
   const [form, setForm] = useState({
     imageUrl: "",
@@ -38,18 +41,66 @@ export default function AddPostScreen() {
   };
 
   const handlePost = async () => {
-    // TODO: Submit post logic
-    console.log("press submit post");
-
     try {
-      // handling tag biar menjadi array
-      console.log(form);
-      // form.tag = form.tag.split(" ");
+      console.log("📝 Starting post creation...");
+      
+      // Validate required fields
+      if (!form.content || form.content.trim() === "") {
+        Alert.alert("Validation Error", "Post content cannot be empty");
+        return;
+      }
 
-      // await createPost({ variables: { ...form } });
-      // navigate.goBack();
+      // Process tags: convert comma or space separated string to array
+      const tagsArray = form.tag
+        ? form.tag
+            .split(/[,\s]+/)
+            .map((tag) => tag.trim())
+            .filter((tag) => tag !== "")
+        : [];
+
+      // Prepare mutation variables
+      const variables = {
+        content: form.content.trim(),
+        tags: tagsArray,
+        imgUrl: form.imageUrl.trim() || "",
+      };
+
+      console.log("📝 Submitting post with variables:", variables);
+
+      // Execute mutation
+      const result = await createPost({ variables });
+
+      console.log("✅ Post creation result:", result);
+
+      // Show success message
+      Alert.alert("Success", "Post created successfully!", [
+        {
+          text: "OK",
+          onPress: () => {
+            console.log("✅ Navigating back and clearing form");
+            // Clear form
+            setForm({
+              imageUrl: "",
+              content: "",
+              tag: "",
+            });
+            // Navigate back to home
+            navigate.goBack();
+          },
+        },
+      ]);
     } catch (err) {
-      Alert.alert("Post Error", err.message);
+      console.error("❌ Post creation error:", err);
+      console.error("❌ Error details:", {
+        message: err.message,
+        graphQLErrors: err.graphQLErrors,
+        networkError: err.networkError,
+      });
+      
+      Alert.alert(
+        "Post Error",
+        err.message || "Failed to create post. Please try again."
+      );
     }
   };
 
@@ -142,20 +193,20 @@ export default function AddPostScreen() {
             </View>
             {/* Submit Button */}
             {loading ? (
-              <>
-                <Text>Submitting Post...</Text>
-                <ActivityIndicator size="large" color="#0000ff" />
-              </>
+              <View style={{ alignItems: "center", paddingVertical: 20 }}>
+                <ActivityIndicator size="large" color="#0095f6" />
+                <Text style={{ marginTop: 10, color: "#8e8e8e" }}>
+                  Creating post...
+                </Text>
+              </View>
             ) : (
-              <>
-                <TouchableOpacity
-                  style={addPostStyles.btnPrimary}
-                  onPress={handlePost}
-                  activeOpacity={0.8}
-                >
-                  <Text style={addPostStyles.btnPrimaryText}>Post</Text>
-                </TouchableOpacity>
-              </>
+              <TouchableOpacity
+                style={addPostStyles.btnPrimary}
+                onPress={handlePost}
+                activeOpacity={0.8}
+              >
+                <Text style={addPostStyles.btnPrimaryText}>Post</Text>
+              </TouchableOpacity>
             )}
           </View>
         </ScrollView>

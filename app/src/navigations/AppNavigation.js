@@ -2,11 +2,9 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { NavigationContainer } from "@react-navigation/native";
 import { useContext } from "react";
 
-import MainNavigation from "./MainNavigation";
-import AddPostScreen from "../screens/AddPostScreen";
-import PostDetailScreen from "../screens/PostDetailScreen";
-import AuthNavigation from "./AuthNavigation";
 import { AuthContext } from "../contexts/authContext";
+import AuthNavigation from "./AuthNavigation";
+import MainNavigation from "./MainNavigation";
 import SubMainNavigation from "./SubMainNavigation";
 
 const Stack = createNativeStackNavigator();
