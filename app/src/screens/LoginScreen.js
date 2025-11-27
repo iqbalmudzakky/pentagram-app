@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import {
   View,
   Text,
@@ -7,23 +7,35 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Alert,
 } from "react-native";
-import { loginStyles } from "../styles/loginStyles";
 import { useNavigation } from "@react-navigation/native";
+import { useMutation } from "@apollo/client/react";
+import { setItem } from "expo-secure-store";
+
+import { loginStyles } from "../styles/loginStyles";
+import { LOGIN_USER } from "../services/authService";
 
 export default function LoginScreen() {
+  const [login, { data, loading, error }] = useMutation(LOGIN_USER);
   const navigation = useNavigation();
 
   const [form, setForm] = useState({
-    emailOrUsername: "",
+    username: "",
     password: "",
   });
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     // TODO: Implement login logic
-    console.log("Login pressed");
-    console.log(form);
-    navigation.navigate("Main");
+    try {
+      const result = await login({ variables: { ...form } });
+
+      setItem("token", result.data.login.token);
+
+      navigation.navigate("Main", { screen: "Home" });
+    } catch (err) {
+      Alert.alert("Login Error", err.message);
+    }
   };
 
   return (
@@ -42,11 +54,9 @@ export default function LoginScreen() {
             <View style={loginStyles.authForm}>
               <TextInput
                 style={loginStyles.inputField}
-                placeholder="Email or Username"
-                value={form.emailOrUsername}
-                onChangeText={(value) =>
-                  setForm({ ...form, emailOrUsername: value })
-                }
+                placeholder="Username"
+                value={form.username}
+                onChangeText={(value) => setForm({ ...form, username: value })}
                 autoCapitalize="none"
                 placeholderTextColor="#8e8e8e"
               />

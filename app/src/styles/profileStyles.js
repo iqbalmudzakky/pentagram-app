@@ -72,6 +72,23 @@ export const profileStyles = StyleSheet.create({
     lineHeight: 20,
     textAlign: "center",
   },
+  logoutButton: {
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#dbdbdb",
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    marginTop: 8,
+    alignSelf: "center",
+    minWidth: 200,
+  },
+  logoutButtonText: {
+    color: "#ed4956",
+    fontSize: 14,
+    fontWeight: "600",
+    textAlign: "center",
+  },
   profileStatsRow: {
     flexDirection: "row",
     justifyContent: "space-around",

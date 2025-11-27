@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Alert,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useMutation } from "@apollo/client/react";
@@ -28,14 +29,17 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     // TODO: Implement register logic
-    await register({ variables: { ...form } });
-    console.log("Register pressed");
-    console.log(form);
-    // nanti buatkan notifikasi sukses register pada tampilan client
-    navigation.navigate("Login");
+    try {
+      await register({ variables: { ...form } });
+      // console.log("Register pressed");
+      // console.log(form);
+      // nanti buatkan notifikasi sukses register pada tampilan client
+      navigation.navigate("Login");
+    } catch (err) {
+      Alert.alert("Register Error", err.message);
+    }
   };
 
-  // Handle loading and error states
   // per cantik tampilan loading nanti
   if (loading) {
     return (
@@ -44,7 +48,6 @@ export default function RegisterScreen() {
       </View>
     );
   }
-  // nanti disini ada handle untuk error juga
 
   return (
     <KeyboardAvoidingView

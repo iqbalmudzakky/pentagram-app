@@ -121,6 +121,13 @@ export default function ProfileScreen() {
     // TODO: Navigate to user profile
   };
 
+  const handleLogout = async () => {
+    console.log("Logout pressed");
+    // TODO: Implement logout logic
+    await SecureStore.deleteItemAsync("token");
+    navigate.replace("Auth");
+  };
+
   const renderGridItem = (post) => (
     <TouchableOpacity
       key={post.id}
@@ -186,6 +193,15 @@ export default function ProfileScreen() {
             </Text>
             <Text style={profileStyles.profileBio}>{profile.bio}</Text>
           </View>
+
+          {/* Logout Button */}
+          <TouchableOpacity
+            style={profileStyles.logoutButton}
+            onPress={handleLogout}
+            activeOpacity={0.7}
+          >
+            <Text style={profileStyles.logoutButtonText}>Log Out</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Stats Row */}

@@ -1,11 +1,10 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { NavigationContainer } from "@react-navigation/native";
-import RegisterScreen from "../screens/RegisterScreen";
-import LoginScreen from "../screens/LoginScreen";
+
 import TabNavigation from "./TabNavigation";
 import AddPostScreen from "../screens/AddPostScreen";
 import PostDetailScreen from "../screens/PostDetailScreen";
-import ProfileScreen from "../screens/ProfileScreen";
+import AuthNavigation from "./AuthNavigation";
 
 const Stack = createNativeStackNavigator();
 
@@ -13,8 +12,7 @@ export default function AppNavigation() {
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Register" component={RegisterScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="Auth" component={AuthNavigation} />
         <Stack.Screen name="Main" component={TabNavigation} />
         <Stack.Screen name="AddPost" component={AddPostScreen} />
         <Stack.Screen name="PostDetail" component={PostDetailScreen} />
