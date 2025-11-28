@@ -147,10 +147,20 @@ const resolvers = {
       // check authentication
       const { userId } = auth();
 
-      // validation content
       const { content, tags, imgUrl } = args;
+      // validation content
       if (!content || content.trim() === "") {
         throw new Error("post content cannot be empty");
+      }
+
+      // validate imgUrl
+      if (!imgUrl || imgUrl.trim() === "") {
+        throw new Error("imgUrl cannot be empty");
+      }
+
+      // validate input tag empty string
+      if (tags && tags.some((tag) => tag.trim() === "")) {
+        throw new Error("tags cannot contain empty");
       }
 
       // create new post
@@ -218,7 +228,7 @@ const resolvers = {
       // check authentication
       const { userId } = auth();
 
-      const user = await UserModel.findByUsername(userId);
+      const user = await UserModel.findById(userId);
 
       // validate inputs
       if (!postId) {
@@ -235,11 +245,11 @@ const resolvers = {
 
       // check if user already liked the post, if yes, unlike it
       const alreadyLiked = post.likes.some(
-        (like) => like.username === username
+        (like) => like.username === user.username
       );
       if (alreadyLiked) {
         // remove like from post
-        await PostModel.unlikePost(postId, username);
+        await PostModel.unlikePost(postId, user.username);
         await redis.del("posts");
         return "Post unliked successfully";
       }
