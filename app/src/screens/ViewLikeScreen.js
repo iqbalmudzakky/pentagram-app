@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import {
   View,
   Text,
@@ -12,13 +12,55 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { likesStyles } from "../styles/ViewLikeStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GET_VIEW_LIKES } from "../services/postService";
-import { useQuery } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { homeStyles } from "../styles/homeStyles";
+import { AuthContext } from "../contexts/authContext";
+import {
+  FOLLOW_USER,
+  GET_USER_BY_ID,
+  UNFOLLOW_USER,
+} from "../services/userServices";
 
 export default function LikesScreen() {
+  // Follow mutation
+  const [followUser, { loading: followLoading }] = useMutation(FOLLOW_USER, {
+    onCompleted: () => {
+      refetchLoggedUser();
+    },
+    onError: (error) => {
+      Alert.alert("Error", error.message);
+    },
+  });
+
+  // Unfollow mutation
+  const [unfollowUser, { loading: unfollowLoading }] = useMutation(
+    UNFOLLOW_USER,
+    {
+      onCompleted: () => {
+        refetchLoggedUser();
+      },
+      onError: (error) => {
+        Alert.alert("Error", error.message);
+      },
+    }
+  );
+
   const navigation = useNavigation();
   const route = useRoute();
   const { postId } = route.params || {};
+
+  // get detail data user logged, for follow/unfollow button
+  const { user } = useContext(AuthContext);
+  const { data: loggedUserData, refetch: refetchLoggedUser } = useQuery(
+    GET_USER_BY_ID,
+    {
+      variables: { _id: user?._id },
+      skip: !user?._id,
+      fetchPolicy: "network-only",
+    }
+  );
+  const idUserLiked =
+    loggedUserData?.getUserById.following.map((user) => user._id) || [];
 
   // fetch post details to get likes
   const { data, loading, error } = useQuery(GET_VIEW_LIKES, {
@@ -26,8 +68,6 @@ export default function LikesScreen() {
     skip: !postId,
     fetchPolicy: "network-only",
   });
-
-  // console.log(data?.getViewLikes.userLike);
 
   // const [likes, setLikes] = useState([
   //   {
@@ -74,10 +114,29 @@ export default function LikesScreen() {
   //   },
   // ]);
 
-  const toggleFollow = (id) => {
-    setLikes((prev) =>
-      prev.map((u) => (u.id === id ? { ...u, isFollowing: !u.isFollowing } : u))
-    );
+  const handleFollowToggle = async (id) => {
+    try {
+      if (idUserLiked.includes(id)) {
+        // Unfollow
+        console.log("🔄 Unfollowing user...");
+        await unfollowUser({
+          variables: { followingId: id },
+        });
+        console.log("✅ Unfollowed successfully");
+        // Alert.alert("Success", `Unfollowed ${profileUser.username}`);
+      } else {
+        // Follow
+        console.log("🔄 Following user...");
+        await followUser({
+          variables: { followingId: id },
+        });
+        console.log("✅ Followed successfully");
+        // Alert.alert("Success", `Now following ${profileUser.username}`);
+      }
+    } catch (error) {
+      console.error("❌ Follow/Unfollow error:", error);
+      Alert.alert("Error", error.message || "Failed to update follow status");
+    }
   };
 
   const handleToDetailUser = (userId) => {
@@ -133,25 +192,30 @@ export default function LikesScreen() {
                 >
                   {user.username}
                 </Text>
-                <Text style={likesStyles.userName}>{user.name}</Text>
+                <Text
+                  style={likesStyles.userName}
+                  onPress={() => handleToDetailUser(user._id)}
+                >
+                  {user.name}
+                </Text>
               </View>
 
               <TouchableOpacity
                 style={
-                  user.isFollowing
+                  idUserLiked.includes(user._id)
                     ? likesStyles.btnUnfollowSmall
                     : likesStyles.btnFollowSmall
                 }
-                onPress={() => toggleFollow(user.id)}
+                onPress={() => handleFollowToggle(user._id)}
               >
                 <Text
                   style={
-                    user.isFollowing
+                    idUserLiked.includes(user._id)
                       ? likesStyles.btnUnfollowSmallText
                       : likesStyles.btnFollowSmallText
                   }
                 >
-                  {user.isFollowing ? "Following" : "Follow"}
+                  {idUserLiked.includes(user._id) ? "Following" : "Follow"}
                 </Text>
               </TouchableOpacity>
             </View>
