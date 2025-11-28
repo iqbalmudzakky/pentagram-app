@@ -129,7 +129,7 @@ export default function ProfileOtherScreen() {
           variables: { followingId: profileUser._id },
         });
         console.log("✅ Unfollowed successfully");
-        Alert.alert("Success", `Unfollowed ${profileUser.username}`);
+        // Alert.alert("Success", `Unfollowed ${profileUser.username}`);
       } else {
         // Follow
         console.log("🔄 Following user...");
@@ -137,7 +137,7 @@ export default function ProfileOtherScreen() {
           variables: { followingId: profileUser._id },
         });
         console.log("✅ Followed successfully");
-        Alert.alert("Success", `Now following ${profileUser.username}`);
+        // Alert.alert("Success", `Now following ${profileUser.username}`);
       }
     } catch (error) {
       console.error("❌ Follow/Unfollow error:", error);

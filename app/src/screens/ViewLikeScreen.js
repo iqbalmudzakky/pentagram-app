@@ -1,0 +1,150 @@
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { likesStyles } from "../styles/ViewLikeStyles";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { GET_POST_BY_ID } from "../services/postService";
+import { useQuery } from "@apollo/client/react";
+import { homeStyles } from "../styles/homeStyles";
+
+export default function LikesScreen() {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const { postId } = route.params || {};
+
+  // fetch post details to get likes
+  const { data, loading, error } = useQuery(GET_POST_BY_ID, {
+    variables: { id: postId },
+    skip: !postId,
+    fetchPolicy: "network-only",
+  });
+
+  console.log(data.getPostById.likes);
+
+  const [likes, setLikes] = useState([
+    {
+      id: 1,
+      username: "sarah_smith",
+      name: "Sarah Smith",
+      avatar: "https://via.placeholder.com/40",
+      isFollowing: false,
+    },
+    {
+      id: 2,
+      username: "mike_jones",
+      name: "Mike Jones",
+      avatar: "https://via.placeholder.com/40",
+      isFollowing: true,
+    },
+    {
+      id: 3,
+      username: "emma_wilson",
+      name: "Emma Wilson",
+      avatar: "https://via.placeholder.com/40",
+      isFollowing: false,
+    },
+    {
+      id: 4,
+      username: "alex_photo",
+      name: "Alex Johnson",
+      avatar: "https://via.placeholder.com/40",
+      isFollowing: true,
+    },
+    {
+      id: 5,
+      username: "travel_lover",
+      name: "Travel Enthusiast",
+      avatar: "https://via.placeholder.com/40",
+      isFollowing: false,
+    },
+    {
+      id: 6,
+      username: "photo_ninja",
+      name: "Photography Ninja",
+      avatar: "https://via.placeholder.com/40",
+      isFollowing: true,
+    },
+  ]);
+
+  const toggleFollow = (id) => {
+    setLikes((prev) =>
+      prev.map((u) => (u.id === id ? { ...u, isFollowing: !u.isFollowing } : u))
+    );
+  };
+
+  if (loading) {
+    return (
+      <SafeAreaView style={homeStyles.container} edges={["top"]}>
+        <View
+          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+        >
+          <ActivityIndicator size="large" color="#0095f6" />
+          <Text style={{ marginTop: 10, color: "#8e8e8e" }}>
+            Loading posts...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View style={likesStyles.container}>
+        {/* Header */}
+        <View style={likesStyles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Ionicons name="chevron-back" size={24} color="#0095f6" />
+          </TouchableOpacity>
+
+          <Text style={likesStyles.headerTitle}>Likes</Text>
+
+          <View style={{ width: 24 }} />
+        </View>
+
+        {/* Likes List */}
+        <ScrollView style={likesStyles.likesList}>
+          {likes.map((user) => (
+            <View key={user.id} style={likesStyles.userItem}>
+              <Image
+                source={{ uri: user.avatar }}
+                style={likesStyles.profilePic}
+              />
+
+              <View style={likesStyles.userInfo}>
+                <Text style={likesStyles.userUsername}>{user.username}</Text>
+                <Text style={likesStyles.userName}>{user.name}</Text>
+              </View>
+
+              <TouchableOpacity
+                style={
+                  user.isFollowing
+                    ? likesStyles.btnUnfollowSmall
+                    : likesStyles.btnFollowSmall
+                }
+                onPress={() => toggleFollow(user.id)}
+              >
+                <Text
+                  style={
+                    user.isFollowing
+                      ? likesStyles.btnUnfollowSmallText
+                      : likesStyles.btnFollowSmallText
+                  }
+                >
+                  {user.isFollowing ? "Following" : "Follow"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+    </SafeAreaView>
+  );
+}

@@ -49,6 +49,8 @@ export default function HomeScreen() {
 
   const handleViewLikes = (postId) => {
     console.log("View likes for post:", postId);
+    // navigate.navigate("SubMain", { screen: "Likes", params: { postId } });
+    // navigate.navigate("SubMain", { screen: "Likes" });
   };
 
   const handleViewComments = (postId) => {
