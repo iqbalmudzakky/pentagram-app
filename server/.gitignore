@@ -1,2 +1,4 @@
 node_modules
 .env
+restaurant-app-key.pem
+ecosystem.config.example.js
