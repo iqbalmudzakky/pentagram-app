@@ -80,3 +80,16 @@ export const LIKE_POST = gql`
     likePost(postId: $postId)
   }
 `;
+
+export const GET_VIEW_LIKES = gql`
+  query GetViewLikes($getViewLikesId: ID) {
+    getViewLikes(id: $getViewLikesId) {
+      userLike {
+        _id
+        avatarUrl
+        name
+        username
+      }
+    }
+  }
+`;

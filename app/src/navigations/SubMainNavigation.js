@@ -13,7 +13,7 @@ export default function SubMainNavigation() {
       <Stack.Screen name="AddPost" component={AddPostScreen} />
       <Stack.Screen name="PostDetail" component={PostDetailScreen} />
       <Stack.Screen name="ProfileOther" component={ProfileOtherScreen} />
-      {/* <Stack.Screen name="Likes" component={LikesScreen} /> */}
+      <Stack.Screen name="Likes" component={LikesScreen} />
     </Stack.Navigator>
   );
 }

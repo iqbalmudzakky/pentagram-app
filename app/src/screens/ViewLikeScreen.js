@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { likesStyles } from "../styles/ViewLikeStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { GET_POST_BY_ID } from "../services/postService";
+import { GET_VIEW_LIKES } from "../services/postService";
 import { useQuery } from "@apollo/client/react";
 import { homeStyles } from "../styles/homeStyles";
 
@@ -21,63 +21,71 @@ export default function LikesScreen() {
   const { postId } = route.params || {};
 
   // fetch post details to get likes
-  const { data, loading, error } = useQuery(GET_POST_BY_ID, {
-    variables: { id: postId },
+  const { data, loading, error } = useQuery(GET_VIEW_LIKES, {
+    variables: { getViewLikesId: postId },
     skip: !postId,
     fetchPolicy: "network-only",
   });
 
-  console.log(data.getPostById.likes);
+  // console.log(data?.getViewLikes.userLike);
 
-  const [likes, setLikes] = useState([
-    {
-      id: 1,
-      username: "sarah_smith",
-      name: "Sarah Smith",
-      avatar: "https://via.placeholder.com/40",
-      isFollowing: false,
-    },
-    {
-      id: 2,
-      username: "mike_jones",
-      name: "Mike Jones",
-      avatar: "https://via.placeholder.com/40",
-      isFollowing: true,
-    },
-    {
-      id: 3,
-      username: "emma_wilson",
-      name: "Emma Wilson",
-      avatar: "https://via.placeholder.com/40",
-      isFollowing: false,
-    },
-    {
-      id: 4,
-      username: "alex_photo",
-      name: "Alex Johnson",
-      avatar: "https://via.placeholder.com/40",
-      isFollowing: true,
-    },
-    {
-      id: 5,
-      username: "travel_lover",
-      name: "Travel Enthusiast",
-      avatar: "https://via.placeholder.com/40",
-      isFollowing: false,
-    },
-    {
-      id: 6,
-      username: "photo_ninja",
-      name: "Photography Ninja",
-      avatar: "https://via.placeholder.com/40",
-      isFollowing: true,
-    },
-  ]);
+  // const [likes, setLikes] = useState([
+  //   {
+  //     id: 1,
+  //     username: "sarah_smith",
+  //     name: "Sarah Smith",
+  //     avatar: "https://via.placeholder.com/40",
+  //     isFollowing: false,
+  //   },
+  //   {
+  //     id: 2,
+  //     username: "mike_jones",
+  //     name: "Mike Jones",
+  //     avatar: "https://via.placeholder.com/40",
+  //     isFollowing: true,
+  //   },
+  //   {
+  //     id: 3,
+  //     username: "emma_wilson",
+  //     name: "Emma Wilson",
+  //     avatar: "https://via.placeholder.com/40",
+  //     isFollowing: false,
+  //   },
+  //   {
+  //     id: 4,
+  //     username: "alex_photo",
+  //     name: "Alex Johnson",
+  //     avatar: "https://via.placeholder.com/40",
+  //     isFollowing: true,
+  //   },
+  //   {
+  //     id: 5,
+  //     username: "travel_lover",
+  //     name: "Travel Enthusiast",
+  //     avatar: "https://via.placeholder.com/40",
+  //     isFollowing: false,
+  //   },
+  //   {
+  //     id: 6,
+  //     username: "photo_ninja",
+  //     name: "Photography Ninja",
+  //     avatar: "https://via.placeholder.com/40",
+  //     isFollowing: true,
+  //   },
+  // ]);
 
   const toggleFollow = (id) => {
     setLikes((prev) =>
       prev.map((u) => (u.id === id ? { ...u, isFollowing: !u.isFollowing } : u))
     );
+  };
+
+  const handleToDetailUser = (userId) => {
+    console.log("Navigate to Profile Other User:", userId);
+    navigation.navigate("SubMain", {
+      screen: "ProfileOther",
+      params: { userId },
+    });
   };
 
   if (loading) {
@@ -111,6 +119,47 @@ export default function LikesScreen() {
 
         {/* Likes List */}
         <ScrollView style={likesStyles.likesList}>
+          {data?.getViewLikes.userLike.map((user) => (
+            <View key={user._id} style={likesStyles.userItem}>
+              <Image
+                source={{ uri: user.avatarUrl }}
+                style={likesStyles.profilePic}
+              />
+
+              <View style={likesStyles.userInfo}>
+                <Text
+                  style={likesStyles.userUsername}
+                  onPress={() => handleToDetailUser(user._id)}
+                >
+                  {user.username}
+                </Text>
+                <Text style={likesStyles.userName}>{user.name}</Text>
+              </View>
+
+              <TouchableOpacity
+                style={
+                  user.isFollowing
+                    ? likesStyles.btnUnfollowSmall
+                    : likesStyles.btnFollowSmall
+                }
+                onPress={() => toggleFollow(user.id)}
+              >
+                <Text
+                  style={
+                    user.isFollowing
+                      ? likesStyles.btnUnfollowSmallText
+                      : likesStyles.btnFollowSmallText
+                  }
+                >
+                  {user.isFollowing ? "Following" : "Follow"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </ScrollView>
+
+        {/* Likes List */}
+        {/* <ScrollView style={likesStyles.likesList}>
           {likes.map((user) => (
             <View key={user.id} style={likesStyles.userItem}>
               <Image
@@ -143,7 +192,7 @@ export default function LikesScreen() {
               </TouchableOpacity>
             </View>
           ))}
-        </ScrollView>
+        </ScrollView> */}
       </View>
     </SafeAreaView>
   );
