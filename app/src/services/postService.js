@@ -76,7 +76,7 @@ export const COMMENT_POST = gql`
 `;
 
 export const LIKE_POST = gql`
-  mutation LikePost($postId: ID!) {
+  mutation LikePost($postId: ID) {
     likePost(postId: $postId)
   }
 `;

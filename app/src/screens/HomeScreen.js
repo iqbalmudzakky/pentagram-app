@@ -8,27 +8,34 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useContext } from "react";
+import { useMutation, useQuery } from "@apollo/client/react";
 
 import { homeStyles } from "../styles/homeStyles";
 import CardPost from "../components/CardPost";
-import { useQuery } from "@apollo/client/react";
-import { GET_ALL_POSTS } from "../services/postService";
+import { GET_ALL_POSTS, LIKE_POST } from "../services/postService";
 import { AuthContext } from "../contexts/authContext";
 import client from "../services/api";
 
 export default function HomeScreen() {
   const navigate = useNavigation();
-  const { logout: authLogout } = useContext(AuthContext);
+  const { logout: authLogout, user: userLogged } = useContext(AuthContext);
   const { data, loading, error, refetch } = useQuery(GET_ALL_POSTS, {
     fetchPolicy: "network-only", // Always fetch fresh data
   });
+  const [likePostMutation] = useMutation(LIKE_POST);
 
   console.log("🏠 HomeScreen - Loading:", loading);
   console.log("🏠 HomeScreen - Error:", error?.message);
   console.log("🏠 HomeScreen - Data:", data ? "✅ Present" : "❌ Missing");
 
-  const handleLike = (postId) => {
+  const handleLike = async (postId) => {
     console.log("Like post:", postId);
+    try {
+      await likePostMutation({ variables: { postId } });
+      refetch();
+    } catch (err) {
+      console.error("Error liking post:", err);
+    }
   };
 
   const handleComment = (postId) => {
@@ -52,6 +59,14 @@ export default function HomeScreen() {
   const handleAddPost = () => {
     console.log("Navigate to Add Post");
     navigate.navigate("SubMain", { screen: "AddPost" });
+  };
+
+  const handleToDetailUser = (userId) => {
+    console.log("Navigate to Profile Other User:", userId);
+    navigate.navigate("SubMain", {
+      screen: "ProfileOther",
+      params: { userId },
+    });
   };
 
   if (loading) {
@@ -197,6 +212,8 @@ export default function HomeScreen() {
               handleShare={handleShare}
               handleViewLikes={handleViewLikes}
               handleViewComments={handleViewComments}
+              handleToDetailUser={handleToDetailUser}
+              userLogged={userLogged}
             />
           ))}
         </View>

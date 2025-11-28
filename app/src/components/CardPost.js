@@ -9,6 +9,8 @@ export default function CardPost({
   handleShare,
   handleViewLikes,
   handleViewComments,
+  handleToDetailUser,
+  userLogged,
 }) {
   return (
     <View style={homeStyles.postContainer}>
@@ -40,7 +42,11 @@ export default function CardPost({
           style={homeStyles.actionBtn}
           onPress={() => handleLike(post._id)}
         >
-          <Ionicons name="heart-outline" size={24} color="#262626" />
+          {post.likes.some((like) => like.username === userLogged.username) ? (
+            <Ionicons name="heart" size={24} color="red" />
+          ) : (
+            <Ionicons name="heart-outline" size={24} color="#262626" />
+          )}
         </TouchableOpacity>
         <TouchableOpacity
           style={homeStyles.actionBtn}
@@ -68,7 +74,12 @@ export default function CardPost({
 
       {/* Post Caption */}
       <View style={homeStyles.postCaption}>
-        <Text style={homeStyles.captionUsername}>
+        <Text
+          style={homeStyles.captionUsername}
+          onPress={() => {
+            handleToDetailUser(post.authorDetail._id);
+          }}
+        >
           {post.authorDetail.username}
         </Text>
         <Text style={homeStyles.captionText}>{post.content}</Text>

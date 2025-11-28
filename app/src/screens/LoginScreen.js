@@ -66,7 +66,6 @@ export default function LoginScreen() {
       console.log("❌ Login error:", err);
       console.log("❌ GraphQL Errors:", err.graphQLErrors);
       console.log("❌ Network Error:", err.networkError);
-
       let errorMsg = "Login failed";
 
       if (err.graphQLErrors && err.graphQLErrors.length > 0) {
