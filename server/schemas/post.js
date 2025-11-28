@@ -35,15 +35,25 @@ const typeDefs = `#graphql
   }
 
   type Like {
+    _id: ID
     username: String
     createdAt: String
     updatedAt: String
+    avatarUrl: String
+  }
+
+  type LikeView {
+    likes: [Like]
+    userLike: [Author]
+
   }
 
   type Query {
     getAllPost: [Post]
 
     getPostById(id: ID): Post 
+
+    getViewLikes(id: ID): LikeView
   }
 
   type Mutation {
@@ -111,6 +121,23 @@ const resolvers = {
         throw new Error("post not found");
       }
 
+      return post;
+    },
+
+    getViewLikes: async (_, { id }, { auth }) => {
+      // check authentication
+      auth();
+
+      // validate id
+      if (!id) {
+        throw new Error("post id is required");
+      }
+
+      const post = await PostModel.getViewLikes(id);
+
+      if (!post) {
+        throw new Error("post not found");
+      }
       return post;
     },
   },
@@ -189,7 +216,9 @@ const resolvers = {
 
     likePost: async (_, { postId }, { auth }) => {
       // check authentication
-      const { username } = auth();
+      const { userId } = auth();
+
+      const user = await UserModel.findByUsername(userId);
 
       // validate inputs
       if (!postId) {
@@ -217,7 +246,9 @@ const resolvers = {
 
       // create new like
       const newLike = {
-        username,
+        _id: new ObjectId(user._id),
+        username: user.username,
+        avatarUrl: user.avatarUrl,
         createdAt: new Date(),
         updatedAt: new Date(),
       };

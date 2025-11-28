@@ -71,6 +71,41 @@ class PostModel {
     );
   }
 
+  static async getViewLikes(id) {
+    const agg = [
+      { $match: { _id: new ObjectId(id) } },
+      {
+        $project: {
+          createdAt: false,
+          updatedAt: false,
+          _id: false,
+          content: false,
+          comments: false,
+          imgUrl: false,
+          tags: false,
+          authorId: false,
+        },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "likes.username",
+          foreignField: "username",
+          as: "userLike",
+        },
+      },
+      {
+        $project: {
+          "userLike.email": false,
+          "userLike.password": false,
+          "likes.createdAt": false,
+          "likes.updatedAt": false,
+        },
+      },
+    ];
+    return await this.collection().aggregate(agg).next();
+  }
+
   static async likePost(id, newLike) {
     return await this.collection().updateOne(
       { _id: new ObjectId(id) },
