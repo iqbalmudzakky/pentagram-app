@@ -26,10 +26,19 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "API_URL": "http://192.168.1.5:4000"
+      "API_URL": "https://rmt-67.dzakky.web.id",
+      "eas": {
+        "projectId": "88b111bf-e0a2-43cd-abb4-6334b116d67e"
+      }
     },
     "plugins": [
       "expo-secure-store"
-    ]
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/88b111bf-e0a2-43cd-abb4-6334b116d67e"
+    }
   }
 }
