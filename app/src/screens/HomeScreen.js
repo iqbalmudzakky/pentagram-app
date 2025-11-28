@@ -4,6 +4,7 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -34,6 +35,7 @@ export default function HomeScreen() {
       await likePostMutation({ variables: { postId } });
       refetch();
     } catch (err) {
+      Alert.alert("Error", err.message);
       console.error("Error liking post:", err);
     }
   };
