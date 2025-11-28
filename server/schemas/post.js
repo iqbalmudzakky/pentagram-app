@@ -240,6 +240,7 @@ const resolvers = {
 
       // validate post
       if (!post) {
+        await redis.del("posts");
         throw new Error("post not found");
       }
 
