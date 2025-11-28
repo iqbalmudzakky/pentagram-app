@@ -200,7 +200,7 @@ export default function SearchScreen() {
   }
 
   return (
-    <SafeAreaView style={searchStyles.container}>
+    <SafeAreaView style={searchStyles.container} edges={["top"]}>
       {/* Search Input */}
       <View style={searchStyles.searchInputWrapper}>
         <View style={searchStyles.searchInputContainer}>
