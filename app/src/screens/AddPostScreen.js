@@ -43,12 +43,38 @@ export default function AddPostScreen() {
   const handlePost = async () => {
     try {
       console.log("📝 Starting post creation...");
-      
+
       // Validate required fields
       if (!form.content || form.content.trim() === "") {
         Alert.alert("Validation Error", "Post content cannot be empty");
         return;
       }
+
+      // validate imgUrl
+      if (!form.imageUrl || form.imageUrl.trim() === "") {
+        Alert.alert("Validation Error", "Image URL cannot be empty");
+        return;
+      }
+
+      // Validate tags
+      if (!form.tag) {
+        Alert.alert("Validation Error", "Tags cannot be empty");
+        return;
+      }
+
+      // if (form.tag) {
+      //   const tagsArray = form.tag
+      //     .split(/[,\s]+/)
+      //     .map((tag) => tag.trim())
+      //     .filter((tag) => tag !== "");
+      //   if (tagsArray.length !== form.tag.split(/[,\s]+/).length) {
+      //     Alert.alert(
+      //       "Validation Error",
+      //       "Tags contain empty strings. Please remove extra commas or spaces."
+      //     );
+      //     return;
+      //   }
+      // }
 
       // Process tags: convert comma or space separated string to array
       const tagsArray = form.tag
@@ -96,7 +122,7 @@ export default function AddPostScreen() {
         graphQLErrors: err.graphQLErrors,
         networkError: err.networkError,
       });
-      
+
       Alert.alert(
         "Post Error",
         err.message || "Failed to create post. Please try again."

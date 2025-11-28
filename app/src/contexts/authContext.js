@@ -21,10 +21,10 @@ export function AuthProvider({ children }) {
       console.log("🔐 Checking authentication...");
       const token = await SecureStore.getItemAsync("token");
       const userDataString = await SecureStore.getItemAsync("user");
-      
+
       console.log("🔐 Token found:", token ? "✅ Yes" : "❌ No");
       console.log("🔐 User data found:", userDataString ? "✅ Yes" : "❌ No");
-      
+
       if (token) {
         setIsLoggedIn(true);
         if (userDataString) {
@@ -53,24 +53,27 @@ export function AuthProvider({ children }) {
   const login = async (token, userData) => {
     try {
       console.log("🔐 Saving login credentials...");
-      console.log("🔐 Token:", token ? `✅ Present (${token.substring(0, 20)}...)` : "❌ Missing");
+      console.log(
+        "🔐 Token:",
+        token ? `✅ Present (${token.substring(0, 20)}...)` : "❌ Missing"
+      );
       console.log("🔐 User:", userData);
-      
+
       // Save token
       await SecureStore.setItemAsync("token", token);
       console.log("✅ Token saved to SecureStore");
-      
+
       // Save user data
       if (userData) {
         await SecureStore.setItemAsync("user", JSON.stringify(userData));
         console.log("✅ User data saved to SecureStore");
         setUser(userData);
       }
-      
+
       // Update state
       setIsLoggedIn(true);
       console.log("✅ Login state updated");
-      
+
       return true;
     } catch (error) {
       console.error("❌ Error during login:", error);
@@ -81,20 +84,20 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     try {
       console.log("🔓 Logging out...");
-      
+
       // Clear token
       await SecureStore.deleteItemAsync("token");
       console.log("✅ Token cleared");
-      
+
       // Clear user data
       await SecureStore.deleteItemAsync("user");
       console.log("✅ User data cleared");
-      
+
       // Update state
       setIsLoggedIn(false);
       setUser(null);
       console.log("✅ Logout complete");
-      
+
       return true;
     } catch (error) {
       console.error("❌ Error during logout:", error);
@@ -120,12 +123,12 @@ export function AuthProvider({ children }) {
   });
 
   return (
-    <AuthContext.Provider 
-      value={{ 
-        isLoggedIn, 
-        isLoading, 
+    <AuthContext.Provider
+      value={{
+        isLoggedIn,
+        isLoading,
         user,
-        setIsLoggedIn, 
+        setIsLoggedIn,
         setUser,
         login,
         logout,
