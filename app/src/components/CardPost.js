@@ -12,6 +12,7 @@ export default function CardPost({
   handleToDetailUser,
   userLogged,
 }) {
+  // adding tag post
   return (
     <View style={homeStyles.postContainer}>
       {/* Post Header */}
@@ -83,6 +84,16 @@ export default function CardPost({
           {post.authorDetail.username}
         </Text>
         <Text style={homeStyles.captionText}>{post.content}</Text>
+      </View>
+
+      {/* Post Tags */}
+      <View style={homeStyles.postTags}>
+        {post.tags &&
+          post.tags.map((tag, index) => (
+            <Text key={index} style={homeStyles.tagText}>
+              {tag}
+            </Text>
+          ))}
       </View>
 
       {/* Post Comments Link */}

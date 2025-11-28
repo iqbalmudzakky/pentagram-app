@@ -92,9 +92,9 @@ export const homeStyles = StyleSheet.create({
   postCaption: {
     paddingHorizontal: 16,
     fontSize: 14,
-    marginBottom: 8,
     flexDirection: "row",
     flexWrap: "wrap",
+    marginBottom: 8,
   },
   captionUsername: {
     fontWeight: "600",
@@ -121,5 +121,15 @@ export const homeStyles = StyleSheet.create({
     fontSize: 10,
     color: "#8e8e8e",
     textTransform: "uppercase",
+  },
+  postTags: {
+    paddingHorizontal: 16,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginBottom: 8,
+  },
+  tagText: {
+    marginRight: 8,
+    color: "#0095f6",
   },
 });
